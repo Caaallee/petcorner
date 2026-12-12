@@ -77,5 +77,16 @@ Struktur database tidak diubah.
 | `inc/bootstrap.php`, `public/login.php` | Login bisa ditebak tanpa batas | Maksimal 5 percobaan, lalu tunggu 15 menit |
 | `.gitignore` | - | `storage/login_attempts.json` tidak diunggah |
 
+## Redesign 1: identitas merek dan beranda
+| File | Perubahan |
+|---|---|
+| `public/assets/logo.svg` | Logo baru: anabul mengintip dari sudut |
+| `inc/icons.php` (baru) | Ikon garis satu gaya, pengganti emoji di navbar dan beranda |
+| `public/assets/fonts/` (baru) | Huruf Plus Jakarta Sans (lisensi OFL disertakan) |
+| `inc/bootstrap.php` | Slogan `APP_SLOGAN` |
+| `inc/header.php`, `inc/footer.php` | Kolom pencarian, menu dua baris, footer lebih informatif |
+| `public/index.php` | Banner, keunggulan, kategori, produk terlaris/unggulan, promo gratis ongkir |
+| `public/assets/style.css` | Palet sage, putih, cream, charcoal |
+
 ## Sebelum dipublikasikan
 Ikuti bagian **Publikasi online** di `README.md`.

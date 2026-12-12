@@ -37,6 +37,7 @@ session_start();
 date_default_timezone_set('Asia/Jakarta');
 
 define('APP_NAME', 'PetCorner');
+define('APP_SLOGAN', 'Teman Setia Anabulmu');
 define('BASE_DIR', dirname(__DIR__));
 define('DB_FILE', BASE_DIR . '/storage/app.sqlite');
 define('FREE_SHIPPING_MIN', 250000);   // gratis ongkir untuk belanja >= nilai ini
@@ -113,6 +114,8 @@ function csrf_check(): void
         exit('Sesi tidak valid. Silakan muat ulang halaman lalu coba lagi.');
     }
 }
+
+require __DIR__ . '/icons.php';
 
 /* ---------- Database ---------- */
 

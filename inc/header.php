@@ -18,36 +18,47 @@ $active = fn(string ...$names): string => in_array($page, $names, true) ? ' clas
     <meta name="theme-color" content="#5f7a61">
     <title><?= e($title) ?> | <?= e(APP_NAME) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/logo.svg')) ?>">
-    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=7">
+    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=8">
     <script>document.documentElement.className = 'js';</script>
     <script src="<?= e(url('assets/app.js')) ?>" defer></script>
 </head>
 <body>
 <header class="topbar">
-    <div class="container topbar-inner">
+    <div class="container topbar-main">
         <a class="brand" href="<?= e(url()) ?>">
-            <img src="<?= e(url('assets/logo.svg')) ?>" alt="" width="38" height="38">
-            <span><?= e(APP_NAME) ?><small>Teman belanja hewan kesayangan</small></span>
+            <img src="<?= e(url('assets/logo.svg')) ?>" alt="" width="42" height="42">
+            <span><span class="wordmark">Pet<b>Corner</b></span><small><?= e(APP_SLOGAN) ?></small></span>
         </a>
-        <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false">
-            ☰ Menu<?php if (cart_count()): ?> <span class="badge"><?= cart_count() ?></span><?php endif; ?>
-        </button>
-        <nav class="site-nav" id="site-nav">
+        <form class="header-search" action="<?= e(url('products.php')) ?>" method="get" role="search">
+            <input type="search" name="q" placeholder="Cari makanan, mainan, aksesori…" aria-label="Cari di toko">
+            <button type="submit" aria-label="Cari"><?= icon('search') ?></button>
+        </form>
+        <div class="header-actions">
+            <a class="cart-link<?= in_array($page, ['cart', 'checkout', 'pay'], true) ? ' active' : '' ?>" href="<?= e(url('cart.php')) ?>">
+                <?= icon('cart') ?><span class="label">Keranjang</span><?php if (cart_count()): ?> <span class="badge"><?= cart_count() ?></span><?php endif; ?>
+            </a>
+            <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><?= icon('menu') ?></button>
+        </div>
+    </div>
+    <div class="nav-row">
+        <?php $sp = $page === 'products' ? ($_GET['species'] ?? '') : ''; ?>
+        <nav class="container site-nav" id="site-nav">
             <a href="<?= e(url()) ?>"<?= $active('index') ?>>Beranda</a>
-            <a href="<?= e(url('products.php')) ?>"<?= $active('products', 'product') ?>>Produk</a>
-            <a href="<?= e(url('cart.php')) ?>"<?= $active('cart', 'checkout', 'pay') ?>>Keranjang<?php if (cart_count()): ?> <span class="badge"><?= cart_count() ?></span><?php endif; ?></a>
+            <a href="<?= e(url('products.php')) ?>"<?= $sp === '' ? $active('products', 'product') : '' ?>>Semua Produk</a>
+            <a href="<?= e(url('products.php?species=kucing')) ?>"<?= $sp === 'kucing' ? ' class="active"' : '' ?>>Kucing</a>
+            <a href="<?= e(url('products.php?species=anjing')) ?>"<?= $sp === 'anjing' ? ' class="active"' : '' ?>>Anjing</a>
             <?php if ($user): ?>
                 <a href="<?= e(url('account.php')) ?>"<?= $active('account') ?>>Hewanku</a>
                 <a href="<?= e(url('orders.php')) ?>"<?= $active('orders') ?>>Pesanan</a>
                 <?php if ($user['role'] === 'admin'): ?>
                     <a href="<?= e(url('admin/index.php')) ?>"<?= $active('admin') ?>>Admin</a>
                 <?php endif; ?>
-                <form method="post" action="<?= e(url('logout.php')) ?>" class="inline">
+                <form method="post" action="<?= e(url('logout.php')) ?>" class="inline nav-end">
                     <?= csrf_field() ?>
                     <button class="linkbtn" type="submit">Keluar (<?= e(explode(' ', $user['name'])[0]) ?>)</button>
                 </form>
             <?php else: ?>
-                <a href="<?= e(url('login.php')) ?>"<?= $active('login') ?>>Masuk</a>
+                <a class="nav-end<?= $page === 'login' ? ' active' : '' ?>" href="<?= e(url('login.php')) ?>">Masuk</a>
                 <a class="btn btn-small" href="<?= e(url('register.php')) ?>">Daftar</a>
             <?php endif; ?>
         </nav>
