@@ -19,6 +19,13 @@ Struktur database tidak diubah.
 | `inc/footer.php` | Footer baru |
 | `public/assets/app.js`, `public/assets/logo.svg` (baru) | Buka/tutup menu; logo |
 
+## Tahap 3: beranda
+| File | Perubahan |
+|---|---|
+| `public/index.php` | Banner, kartu kategori (jumlah produk dihitung dari database), cara belanja, ajakan daftar |
+| `public/assets/hero.svg` (baru) | Ilustrasi kucing dan anjing, dibuat khusus untuk proyek ini |
+| `public/assets/style.css` | Gaya untuk bagian-bagian beranda, termasuk tampilan HP |
+
 ## Sebelum dipublikasikan
 Ganti kata sandi `admin123` dan `user123` di `inc/seed.php`, lalu hapus `storage/app.sqlite`
 supaya database dibuat ulang (semua data uji ikut terhapus).
