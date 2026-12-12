@@ -59,7 +59,7 @@ require __DIR__ . '/../../inc/header.php';
     <tbody>
     <?php foreach ($orders as $o): ?>
         <tr>
-            <td><?= e($o['code']) ?><br><small class="muted"><?= e($o['created_at']) ?></small></td>
+            <td><?= e($o['code']) ?><br><small class="muted"><?= e(waktu($o['created_at'])) ?> WIB</small></td>
             <td><?= e($o['buyer']) ?><br><small class="muted"><?= e($o['recipient']) ?>, <?= e($o['city']) ?> · <?= e($o['courier']) ?></small></td>
             <td><?= e($o['items']) ?></td>
             <td><?= e(rupiah($o['total'])) ?></td>

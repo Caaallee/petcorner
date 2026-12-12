@@ -30,7 +30,7 @@ require __DIR__ . '/../inc/header.php';
         <div class="order-head">
             <div>
                 <strong><?= e($o['code']) ?></strong><br>
-                <small class="muted"><?= e($o['created_at']) ?><?= $o['payment_method'] ? ' · ' . e($o['payment_method']) : '' ?></small>
+                <small class="muted"><?= e(waktu($o['created_at'])) ?> WIB<?= $o['payment_method'] ? ' · ' . e($o['payment_method']) : '' ?></small>
             </div>
             <div class="right">
                 <?php if ($o['status'] === 'cancelled'): ?>

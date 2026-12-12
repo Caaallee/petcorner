@@ -62,7 +62,7 @@ function seed_database(PDO $pdo): void
     }
 
     // Pesanan contoh: dibayar 20 hari lalu, makanan kucing dewasa (habis ~25 hari) -> muncul pengingat beli ulang
-    $paidAt = date('Y-m-d H:i:s', time() - 20 * 86400);
+    $paidAt = gmdate('Y-m-d H:i:s', time() - 20 * 86400);
     $pdo->prepare(
         "INSERT INTO orders (user_id, code, subtotal, shipping_cost, total, status, payment_method, recipient, phone, address, city, courier, tracking_no, created_at, paid_at)
          VALUES (2, 'PC-DEMO0001', 72000, 12000, 84000, 'done', 'QRIS', 'Sari Pecinta Hewan', '081234567890', 'Jl. Melati No. 7', 'Jakarta', 'JNE', 'JNE0001234567', ?, ?)"

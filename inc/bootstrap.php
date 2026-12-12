@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 session_start();
+date_default_timezone_set('Asia/Jakarta');
 
 define('APP_NAME', 'PetCorner');
 define('BASE_DIR', dirname(__DIR__));
@@ -9,6 +10,7 @@ define('DB_FILE', BASE_DIR . '/storage/app.sqlite');
 define('FREE_SHIPPING_MIN', 250000);   // gratis ongkir untuk belanja >= nilai ini
 define('LOW_STOCK', 5);                // batas stok menipis (admin)
 define('REMINDER_DAYS', 7);            // tampilkan pengingat beli ulang bila sisa <= hari ini
+define('SHOW_DEMO_ACCOUNTS', false); // true = tampilkan akun demo di halaman login (hanya untuk uji di komputer sendiri)
 
 const SPECIES = ['kucing' => '🐱 Kucing', 'anjing' => '🐶 Anjing', 'ikan' => '🐠 Ikan', 'burung' => '🐦 Burung', 'kelinci' => '🐰 Kelinci'];
 const STAGES = ['anak' => 'Anak', 'dewasa' => 'Dewasa', 'senior' => 'Senior'];
@@ -34,6 +36,16 @@ function e($value): string
 function rupiah($n): string
 {
     return 'Rp ' . number_format((float) $n, 0, ',', '.');
+}
+
+/** Waktu di database disimpan dalam UTC; ubah ke WIB untuk ditampilkan. */
+function waktu(?string $utc, string $format = 'd-m-Y H:i'): string
+{
+    if (!$utc) {
+        return '';
+    }
+    $t = new DateTime($utc, new DateTimeZone('UTC'));
+    return $t->setTimezone(new DateTimeZone('Asia/Jakarta'))->format($format);
 }
 
 function redirect(string $path): never
@@ -242,7 +254,7 @@ function reorder_reminders(int $userId): array
             continue;                                   // hanya pesanan terbaru per produk
         }
         $seen[$r['id']] = true;
-        $daysUsed = (int) floor((time() - strtotime((string) $r['paid_at'])) / 86400);
+        $daysUsed = (int) floor((time() - strtotime($r['paid_at'] . ' UTC')) / 86400);
         $left = (int) $r['consume_days'] * (int) $r['qty'] - $daysUsed;
         if ($left <= REMINDER_DAYS) {
             $r['days_left'] = $left;

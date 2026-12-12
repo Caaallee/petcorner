@@ -1,0 +1,24 @@
+# Catatan perubahan PetCorner
+
+Struktur database tidak diubah.
+
+## Tahap 1: keamanan dan jam
+| File | Perubahan | Alasan |
+|---|---|---|
+| `storage/.htaccess`, `inc/.htaccess`, `database/.htaccess` (baru) | Menolak akses lewat browser | Agar database dan kode internal tidak bisa diunduh |
+| `inc/bootstrap.php` | Fungsi `waktu()`, zona waktu Asia/Jakarta, pengaturan `SHOW_DEMO_ACCOUNTS` | Jam tampil dalam WIB; akun demo disembunyikan |
+| `inc/seed.php` | Pesanan contoh disimpan dalam UTC | Sama dengan data pesanan lain |
+| `public/login.php` | Akun demo hanya tampil bila `SHOW_DEMO_ACCOUNTS` bernilai `true` | Keamanan saat online |
+| `public/orders.php`, `public/product.php`, `public/admin/orders.php` | Memakai `waktu()` | Jam benar |
+
+## Tahap 2: tema, navbar, footer
+| File | Perubahan |
+|---|---|
+| `public/assets/style.css` | Tema sage-cream, tombol, kartu, tata letak tablet dan HP |
+| `inc/header.php` | Logo, menu aktif, tombol menu untuk tablet dan HP |
+| `inc/footer.php` | Footer baru |
+| `public/assets/app.js`, `public/assets/logo.svg` (baru) | Buka/tutup menu; logo |
+
+## Sebelum dipublikasikan
+Ganti kata sandi `admin123` dan `user123` di `inc/seed.php`, lalu hapus `storage/app.sqlite`
+supaya database dibuat ulang (semua data uji ikut terhapus).

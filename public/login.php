@@ -29,8 +29,10 @@ require __DIR__ . '/../inc/header.php';
         <label>Kata sandi <input type="password" name="password" required></label>
         <button class="btn block" type="submit">Masuk</button>
         <p class="hint">Belum punya akun? <a href="<?= e(url('register.php')) ?>">Daftar</a></p>
+        <?php if (SHOW_DEMO_ACCOUNTS): ?>
         <p class="hint">Akun demo: <code>user@petcorner.test</code> / <code>user123</code><br>
         Admin: <code>admin@petcorner.test</code> / <code>admin123</code></p>
+        <?php endif; ?>
     </form>
 </div>
 <?php require __DIR__ . '/../inc/footer.php'; ?>

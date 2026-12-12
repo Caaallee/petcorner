@@ -93,7 +93,7 @@ require __DIR__ . '/../inc/header.php';
     <?php foreach ($reviews as $r): ?>
         <div class="panel">
             <strong><?= e($r['name']) ?></strong> <span class="stars"><?= stars((float) $r['rating']) ?></span>
-            <small class="muted"><?= e(substr($r['created_at'], 0, 10)) ?></small>
+            <small class="muted"><?= e(waktu($r['created_at'], 'd-m-Y')) ?></small>
             <p><?= nl2br(e($r['comment'])) ?></p>
         </div>
     <?php endforeach; ?>
