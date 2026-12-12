@@ -15,18 +15,31 @@ $lowStock = q('SELECT id, name, stock FROM products WHERE is_active = 1 AND stoc
 $best = q("SELECT oi.name, SUM(oi.qty) AS sold FROM order_items oi JOIN orders o ON o.id = oi.order_id
            WHERE o.$valid GROUP BY oi.product_id ORDER BY sold DESC LIMIT 5")->fetchAll();
 $max = max([1, ...array_map('intval', array_column($best, 'sold'))]);
+$recent = q('SELECT o.id, o.code, o.total, o.status, o.created_at, u.name AS buyer
+             FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC LIMIT 5')->fetchAll();
+// Ikon dan tautan untuk tiap kartu angka
+$cards = [
+    'Pendapatan' => ['💰', 'admin/orders.php'],
+    'Perlu dikemas' => ['📦', 'admin/orders.php?status=paid'],
+    'Dalam pengiriman' => ['🚚', 'admin/orders.php?status=shipped'],
+    'Menunggu bayar' => ['⏳', 'admin/orders.php?status=pending'],
+    'Produk aktif' => ['🏷️', 'admin/products.php'],
+];
 
 require __DIR__ . '/../../inc/header.php';
 ?>
-<h1>Dashboard admin</h1>
-<div class="admin-nav">
-    <a class="btn btn-ghost btn-small" href="<?= e(url('admin/products.php')) ?>">Kelola produk</a>
-    <a class="btn btn-ghost btn-small" href="<?= e(url('admin/orders.php')) ?>">Kelola pesanan</a>
+<div class="page-head">
+    <h1>Dashboard admin</h1>
+    <p class="muted">Ringkasan toko hari ini. Klik kartu untuk melihat rinciannya.</p>
 </div>
+<?= admin_nav('index') ?>
 
 <div class="stats">
-    <?php foreach ($stats as $label => $value): ?>
-        <div class="stat"><small class="muted"><?= e($label) ?></small><strong><?= e($value) ?></strong></div>
+    <?php foreach ($stats as $label => $value): [$icon, $link] = $cards[$label]; ?>
+        <a class="stat" href="<?= e(url($link)) ?>">
+            <span class="stat-icon" aria-hidden="true"><?= $icon ?></span>
+            <small class="muted"><?= e($label) ?></small><strong><?= e($value) ?></strong>
+        </a>
     <?php endforeach; ?>
 </div>
 
@@ -53,4 +66,27 @@ require __DIR__ . '/../../inc/header.php';
         <?php if (!$best): ?><p class="muted">Belum ada penjualan.</p><?php endif; ?>
     </section>
 </div>
+
+<section>
+    <div class="section-head">
+        <h2>Pesanan terbaru</h2>
+        <a href="<?= e(url('admin/orders.php')) ?>">Lihat semua →</a>
+    </div>
+    <div class="table-wrap">
+    <table class="table-cards">
+        <thead><tr><th>Kode</th><th>Pembeli</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        <?php foreach ($recent as $o): ?>
+            <tr>
+                <td data-label="Kode"><?= e($o['code']) ?><br><small class="muted"><?= e(waktu($o['created_at'])) ?> WIB</small></td>
+                <td data-label="Pembeli"><?= e($o['buyer']) ?></td>
+                <td data-label="Total"><?= e(rupiah($o['total'])) ?></td>
+                <td data-label="Status"><span class="status status-<?= e($o['status']) ?>"><?= e(ORDER_FLOW[$o['status']] ?? 'Dibatalkan') ?></span></td>
+            </tr>
+        <?php endforeach; ?>
+        <?php if (!$recent): ?><tr><td colspan="4" class="empty">Belum ada pesanan.</td></tr><?php endif; ?>
+        </tbody>
+    </table>
+    </div>
+</section>
 <?php require __DIR__ . '/../../inc/footer.php'; ?>

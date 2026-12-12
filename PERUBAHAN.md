@@ -52,6 +52,16 @@ Struktur database tidak diubah.
 | `public/pay.php` | Penunjuk tahap dan tombol bayar yang lebih menonjol |
 | `public/assets/style.css` | Gaya untuk halaman-halaman tersebut |
 
+## Tahap 7: admin
+| File | Perubahan |
+|---|---|
+| `inc/bootstrap.php` | `admin_nav()` (baru): tab Ringkasan, Produk, Pesanan |
+| `public/admin/index.php` | Kartu angka yang bisa diklik; daftar 5 pesanan terbaru |
+| `public/admin/products.php` | Gambar produk; jenis hewan dan usia ditulis lengkap |
+| `public/admin/orders.php` | Tab status dengan jumlah pesanan |
+| `public/admin/product_form.php` | Petunjuk mengganti foto; warna bawaan mengikuti tema |
+| `public/assets/style.css` | Di HP, tabel admin menjadi kartu |
+
 ## Sebelum dipublikasikan
 Ganti kata sandi `admin123` dan `user123` di `inc/seed.php`, lalu hapus `storage/app.sqlite`
 supaya database dibuat ulang (semua data uji ikut terhapus).

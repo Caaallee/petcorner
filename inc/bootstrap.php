@@ -253,6 +253,17 @@ function product_card(array $p): string
         . '</div></a>';
 }
 
+/** Menu tab di halaman admin. $current: 'index', 'products', atau 'orders'. */
+function admin_nav(string $current): string
+{
+    $html = '<nav class="admin-nav" aria-label="Menu admin">';
+    foreach (['index' => '📊 Ringkasan', 'products' => '📦 Produk', 'orders' => '🧾 Pesanan'] as $page => $label) {
+        $active = $page === $current ? ' class="active" aria-current="page"' : '';
+        $html .= '<a href="' . e(url('admin/' . $page . '.php')) . '"' . $active . '>' . $label . '</a>';
+    }
+    return $html . '</nav>';
+}
+
 /** Penunjuk tahap belanja: 1 = keranjang, 2 = checkout, 3 = bayar. */
 function checkout_steps(int $current): string
 {

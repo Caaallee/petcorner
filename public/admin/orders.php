@@ -42,32 +42,37 @@ $orders = q("SELECT o.*, u.name AS buyer,
             $where ? [$status] : [])->fetchAll();
 $nextLabel = ['paid' => 'Tandai dikemas', 'packed' => 'Tandai dikirim', 'shipped' => 'Tandai selesai'];
 
+// Jumlah pesanan per status, untuk ditampilkan di tab filter
+$counts = q('SELECT status, COUNT(*) FROM orders GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
+$tabs = ['' => 'Semua'] + ORDER_FLOW + ['cancelled' => 'Dibatalkan'];
+
 require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Kelola pesanan</h1>
-<div class="admin-nav">
-    <a class="btn btn-ghost btn-small" href="<?= e(url('admin/orders.php')) ?>">Semua</a>
-    <?php foreach (ORDER_FLOW as $k => $l): ?>
-        <a class="btn btn-ghost btn-small" href="<?= e(url('admin/orders.php?status=' . $k)) ?>"><?= e($l) ?></a>
+<?= admin_nav('orders') ?>
+<div class="chips status-tabs">
+    <?php foreach ($tabs as $k => $l): ?>
+        <a class="chip<?= $status === $k ? ' active' : '' ?>" href="<?= e(url('admin/orders.php' . ($k !== '' ? '?status=' . $k : ''))) ?>">
+            <?= e($l) ?> <span class="count"><?= (int) ($k === '' ? array_sum($counts) : ($counts[$k] ?? 0)) ?></span>
+        </a>
     <?php endforeach; ?>
-    <a class="btn btn-ghost btn-small" href="<?= e(url('admin/orders.php?status=cancelled')) ?>">Dibatalkan</a>
 </div>
 
 <div class="table-wrap">
-<table>
+<table class="table-cards">
     <thead><tr><th>Kode</th><th>Pembeli &amp; tujuan</th><th>Item</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
     <tbody>
     <?php foreach ($orders as $o): ?>
         <tr>
-            <td><?= e($o['code']) ?><br><small class="muted"><?= e(waktu($o['created_at'])) ?> WIB</small></td>
-            <td><?= e($o['buyer']) ?><br><small class="muted"><?= e($o['recipient']) ?>, <?= e($o['city']) ?> · <?= e($o['courier']) ?></small></td>
-            <td><?= e($o['items']) ?></td>
-            <td><?= e(rupiah($o['total'])) ?></td>
-            <td>
+            <td data-label="Kode"><?= e($o['code']) ?><br><small class="muted"><?= e(waktu($o['created_at'])) ?> WIB</small></td>
+            <td data-label="Pembeli"><?= e($o['buyer']) ?><br><small class="muted"><?= e($o['recipient']) ?>, <?= e($o['city']) ?> · <?= e($o['courier']) ?></small></td>
+            <td data-label="Item"><?= e($o['items']) ?></td>
+            <td data-label="Total"><?= e(rupiah($o['total'])) ?></td>
+            <td data-label="Status">
                 <span class="status status-<?= e($o['status']) ?>"><?= e(ORDER_FLOW[$o['status']] ?? 'Dibatalkan') ?></span>
                 <?php if ($o['tracking_no']): ?><br><small>Resi: <?= e($o['tracking_no']) ?></small><?php endif; ?>
             </td>
-            <td>
+            <td class="cell-actions">
                 <?php if (isset($nextLabel[$o['status']])): ?>
                     <form method="post" class="ship-form">
                         <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $o['id'] ?>">

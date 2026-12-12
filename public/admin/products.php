@@ -30,28 +30,29 @@ $products = q('SELECT p.*, c.name AS category_name FROM products p JOIN categori
 require __DIR__ . '/../../inc/header.php';
 ?>
 <h1>Kelola produk</h1>
-<div class="admin-nav">
+<?= admin_nav('products') ?>
+<div class="toolbar">
+    <span class="muted"><?= count($products) ?> produk</span>
     <a class="btn btn-small" href="<?= e(url('admin/product_form.php')) ?>">+ Produk baru</a>
-    <a class="btn btn-ghost btn-small" href="<?= e(url('admin/index.php')) ?>">Dashboard</a>
 </div>
 <div class="table-wrap">
-<table>
+<table class="table-cards">
     <thead><tr><th>Produk</th><th>Kategori</th><th>Untuk</th><th>Harga</th><th>Stok</th><th>Status</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($products as $p): ?>
         <tr>
-            <td><?= e($p['icon']) ?> <?= e($p['name']) ?></td>
-            <td><?= e($p['category_name']) ?></td>
-            <td><?= e($p['species']) ?> / <?= e($p['life_stage']) ?></td>
-            <td><?= e(rupiah($p['price'])) ?></td>
-            <td>
+            <td class="cell-title"><div class="product-cell"><div class="mini"><?= product_image($p) ?></div><strong><?= e($p['name']) ?></strong></div></td>
+            <td data-label="Kategori"><?= e($p['category_name']) ?></td>
+            <td data-label="Untuk"><?= e(SPECIES[$p['species']] ?? 'Semua hewan') ?><br><small class="muted"><?= e(STAGES[$p['life_stage']] ?? 'Semua usia') ?></small></td>
+            <td data-label="Harga"><?= e(rupiah($p['price'])) ?></td>
+            <td data-label="Stok">
                 <form method="post" class="inline stock-form">
                     <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
-                    <input type="number" name="stock" min="0" value="<?= (int) $p['stock'] ?>" class="<?= (int) $p['stock'] <= LOW_STOCK ? 'low-input' : '' ?>">
+                    <input type="number" name="stock" min="0" value="<?= (int) $p['stock'] ?>" aria-label="Stok <?= e($p['name']) ?>" class="<?= (int) $p['stock'] <= LOW_STOCK ? 'low-input' : '' ?>">
                     <button class="linkbtn" name="action" value="stock">Simpan</button>
                 </form>
             </td>
-            <td><?= $p['is_active'] ? '<span class="status status-paid">Aktif</span>' : '<span class="status status-cancelled">Nonaktif</span>' ?></td>
+            <td data-label="Status"><?= $p['is_active'] ? '<span class="status status-paid">Aktif</span>' : '<span class="status status-cancelled">Nonaktif</span>' ?></td>
             <td class="actions">
                 <a href="<?= e(url('admin/product_form.php?id=' . $p['id'])) ?>">Edit</a>
                 <form method="post" class="inline">

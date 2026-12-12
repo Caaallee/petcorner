@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'life_stage' => (string) ($_POST['life_stage'] ?? 'semua'),
         'consume_days' => $consume === '' ? null : max(1, (int) $consume),
         'icon' => trim((string) ($_POST['icon'] ?? '')) ?: '🐾',
-        'color' => preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($_POST['color'] ?? '')) ? $_POST['color'] : '#f97316',
+        'color' => preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($_POST['color'] ?? '')) ? $_POST['color'] : '#5f7a61',
     ];
 
     $error = null;
@@ -62,6 +62,13 @@ $v = fn(string $k, $default = '') => e($p[$k] ?? $default);
 require __DIR__ . '/../../inc/header.php';
 ?>
 <h1><?= e($title) ?></h1>
+<?= admin_nav('products') ?>
+<?php if (!empty($p['id'])): ?>
+    <div class="panel photo-info">
+        <div class="mini"><?= product_image($p) ?></div>
+        <p>Untuk memakai foto sendiri, simpan file <code><?= (int) $p['id'] ?>.jpg</code> di folder <code>public/assets/products/</code>.</p>
+    </div>
+<?php endif; ?>
 <form method="post" class="panel form wide">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) ($p['id'] ?? 0) ?>">
@@ -98,7 +105,7 @@ require __DIR__ . '/../../inc/header.php';
     </label>
     <div class="row">
         <label>Ikon (emoji) <input type="text" name="icon" maxlength="4" value="<?= $v('icon', '🐾') ?>"></label>
-        <label>Warna <input type="color" name="color" value="<?= $v('color', '#f97316') ?>"></label>
+        <label>Warna <input type="color" name="color" value="<?= $v('color', '#5f7a61') ?>"></label>
     </div>
     <button class="btn" type="submit">Simpan</button>
     <a class="btn btn-ghost" href="<?= e(url('admin/products.php')) ?>">Batal</a>
