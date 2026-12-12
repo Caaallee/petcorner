@@ -1,2 +1,3 @@
 # Database lokal: berisi akun dan pesanan, jangan diunggah
 storage/app.sqlite
+storage/login_attempts.json

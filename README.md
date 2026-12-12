@@ -113,6 +113,9 @@ Pengurangan stok memakai `UPDATE ... WHERE stock >= jumlah` di dalam transaksi, 
 - Output di-escape dengan `htmlspecialchars`, anti XSS
 - Token CSRF di semua form POST
 - Kata sandi memakai `password_hash`
+- Login dibatasi 5 percobaan gagal, lalu menunggu 15 menit (per email dan alamat IP). Untuk membukanya saat uji, hapus `storage/login_attempts.json`
+- Pesan error teknis tidak ditampilkan ke pengunjung. Detailnya ada di log server (XAMPP: `C:\xampp\apache\logs\error.log`). Untuk mencari kesalahan di komputer sendiri, ubah `SHOW_ERRORS` di `inc/bootstrap.php`
+- Isian berbentuk daftar pada alamat atau formulir diabaikan
 - Ongkir dan total dihitung ulang di server, bukan dipercaya dari browser
 - Pesanan hanya bisa dilihat dan dibayar oleh pemiliknya
 

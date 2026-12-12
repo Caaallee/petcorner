@@ -69,5 +69,13 @@ Struktur database tidak diubah.
 | `inc/bootstrap.php` | Cookie login dibuat lebih aman |
 | `README.md` | Struktur folder terbaru dan panduan publikasi online |
 
+## Perbaikan keamanan
+| File | Masalah | Perbaikan |
+|---|---|---|
+| `inc/bootstrap.php` | Pesan error teknis bisa terlihat pengunjung | Halaman "Terjadi gangguan"; detail masuk log |
+| `inc/bootstrap.php` | Alamat seperti `?q[]=1` memunculkan peringatan | Isian berbentuk daftar diabaikan |
+| `inc/bootstrap.php`, `public/login.php` | Login bisa ditebak tanpa batas | Maksimal 5 percobaan, lalu tunggu 15 menit |
+| `.gitignore` | - | `storage/login_attempts.json` tidak diunggah |
+
 ## Sebelum dipublikasikan
 Ikuti bagian **Publikasi online** di `README.md`.

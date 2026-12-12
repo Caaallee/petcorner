@@ -8,14 +8,16 @@ $email = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
-    $user = q('SELECT * FROM users WHERE email = ?', [$email])->fetch();
+    $wait = login_throttle($email); // setiap percobaan dihitung sebelum kata sandi diperiksa
+    $user = $wait ? false : q('SELECT * FROM users WHERE email = ?', [$email])->fetch();
     if ($user && password_verify((string) ($_POST['password'] ?? ''), $user['password'])) {
+        login_throttle($email, true);
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
         flash('Selamat datang, ' . $user['name'] . '!');
         redirect($user['role'] === 'admin' ? 'admin/index.php' : '');
     }
-    flash('Email atau kata sandi salah.', 'err');
+    flash($wait ? "Terlalu banyak percobaan. Coba lagi dalam $wait menit." : 'Email atau kata sandi salah.', 'err');
 }
 
 $title = 'Masuk';

@@ -1,6 +1,32 @@
 <?php
 declare(strict_types=1);
 
+// Ubah menjadi true HANYA saat mencari kesalahan di komputer sendiri.
+define('SHOW_ERRORS', false);
+ini_set('display_errors', SHOW_ERRORS ? '1' : '0');
+ini_set('log_errors', '1');
+ob_start(); // halaman ditahan dulu, agar bisa diganti bila terjadi gangguan
+
+// Error yang tidak tertangani: detailnya masuk log server, pengunjung hanya melihat pesan sopan.
+set_exception_handler(function (Throwable $e): void {
+    error_log('PetCorner: ' . $e);
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    http_response_code(500);
+    echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Terjadi gangguan</title></head>'
+        . '<body style="font-family:system-ui,sans-serif;background:#faf6ee;color:#2f3b33;text-align:center;padding:60px 20px">'
+        . '<h1>Terjadi gangguan</h1><p>Maaf, halaman ini belum bisa ditampilkan. Silakan coba lagi beberapa saat.</p>';
+    if (SHOW_ERRORS) {
+        echo '<pre style="text-align:left;white-space:pre-wrap">' . htmlspecialchars((string) $e) . '</pre>';
+    }
+    echo '</body></html>';
+});
+
+// Semua isian formulir dan alamat harus berupa teks. Isian berbentuk daftar (mis. q[]=1) diabaikan.
+$_GET = array_filter($_GET, 'is_string');
+$_POST = array_filter($_POST, 'is_string');
+
 // Cookie login tidak bisa dibaca JavaScript dan tidak ikut terkirim dari situs lain.
 session_set_cookie_params([
     'httponly' => true,
@@ -15,6 +41,8 @@ define('BASE_DIR', dirname(__DIR__));
 define('DB_FILE', BASE_DIR . '/storage/app.sqlite');
 define('FREE_SHIPPING_MIN', 250000);   // gratis ongkir untuk belanja >= nilai ini
 define('LOW_STOCK', 5);                // batas stok menipis (admin)
+define('LOGIN_MAX_ATTEMPTS', 5);      // batas percobaan login
+define('LOGIN_LOCK_MINUTES', 15);     // lama menunggu setelah batas tercapai
 define('REMINDER_DAYS', 7);            // tampilkan pengingat beli ulang bila sisa <= hari ini
 define('SHOW_DEMO_ACCOUNTS', false); // true = tampilkan akun demo di halaman login (hanya untuk uji di komputer sendiri)
 
@@ -154,6 +182,43 @@ function require_admin(): array
         exit('Halaman ini khusus admin.');
     }
     return $user;
+}
+
+/* ---------- Pembatas percobaan login ---------- */
+
+/**
+ * Catatan percobaan disimpan di storage/login_attempts.json, per gabungan email dan alamat IP.
+ * $reset = true dipakai setelah login berhasil.
+ * Mengembalikan 0 bila boleh mencoba, atau sisa menit yang harus ditunggu.
+ */
+function login_throttle(string $email, bool $reset = false): int
+{
+    $file = fopen(BASE_DIR . '/storage/login_attempts.json', 'c+');
+    if (!$file) {
+        error_log('PetCorner: storage/login_attempts.json tidak bisa ditulis.');
+        return 0;
+    }
+    flock($file, LOCK_EX); // cegah dua permintaan menulis bersamaan
+
+    $lock = LOGIN_LOCK_MINUTES * 60;
+    $data = json_decode((string) stream_get_contents($file), true) ?: [];
+    $data = array_filter($data, fn(array $d): bool => $d['last'] > time() - $lock); // buang yang kedaluwarsa
+    $key = hash('sha256', $email . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $wait = 0;
+
+    if ($reset) {
+        unset($data[$key]);
+    } elseif (($data[$key]['count'] ?? 0) >= LOGIN_MAX_ATTEMPTS) {
+        $wait = (int) ceil(($data[$key]['last'] + $lock - time()) / 60);
+    } else {
+        $data[$key] = ['count' => ($data[$key]['count'] ?? 0) + 1, 'last' => time()];
+    }
+
+    ftruncate($file, 0);
+    rewind($file);
+    fwrite($file, json_encode($data));
+    fclose($file);
+    return $wait;
 }
 
 /* ---------- Keranjang (session: [id_produk => jumlah]) ---------- */
