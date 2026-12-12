@@ -70,14 +70,15 @@ $title = 'Checkout';
 $ship = $form['city'] !== '' ? shipping_cost($cart['subtotal'], $form['city']) : null;
 require __DIR__ . '/../inc/header.php';
 ?>
+<?= checkout_steps(2) ?>
 <h1>Checkout</h1>
 <form method="post" class="two-col" id="checkout">
     <?= csrf_field() ?>
     <div class="panel form">
         <h3>Alamat pengiriman</h3>
-        <label>Nama penerima <input type="text" name="recipient" value="<?= e($form['recipient']) ?>" required></label>
-        <label>Nomor telepon <input type="tel" name="phone" value="<?= e($form['phone']) ?>" placeholder="08xxxxxxxxxx" required></label>
-        <label>Alamat lengkap <textarea name="address" rows="3" required><?= e($form['address']) ?></textarea></label>
+        <label>Nama penerima <input type="text" name="recipient" autocomplete="name" value="<?= e($form['recipient']) ?>" required></label>
+        <label>Nomor telepon <input type="tel" name="phone" autocomplete="tel" value="<?= e($form['phone']) ?>" placeholder="08xxxxxxxxxx" required></label>
+        <label>Alamat lengkap <textarea name="address" autocomplete="street-address" rows="3" required><?= e($form['address']) ?></textarea></label>
         <div class="row">
             <label>Kota
                 <select name="city" required id="city">
@@ -96,15 +97,19 @@ require __DIR__ . '/../inc/header.php';
             </label>
         </div>
     </div>
-    <aside class="panel">
+    <aside class="panel summary">
         <h3>Ringkasan pesanan</h3>
         <?php foreach ($cart['lines'] as $l): ?>
-            <div class="sum"><span><?= e($l['name']) ?> × <?= (int) $l['qty'] ?></span><span><?= e(rupiah($l['line_total'])) ?></span></div>
+            <div class="order-item">
+                <div class="mini"><?= product_image($l) ?></div>
+                <div class="grow"><?= e($l['name']) ?><br><small class="muted"><?= (int) $l['qty'] ?> × <?= e(rupiah($l['price'])) ?></small></div>
+                <strong><?= e(rupiah($l['line_total'])) ?></strong>
+            </div>
         <?php endforeach; ?>
         <div class="sum"><span>Subtotal</span><span id="subtotal" data-v="<?= (int) $cart['subtotal'] ?>"><?= e(rupiah($cart['subtotal'])) ?></span></div>
         <div class="sum"><span>Ongkir</span><span id="ship"><?= $ship === null ? 'Pilih kota' : ($ship === 0 ? 'Gratis' : e(rupiah($ship))) ?></span></div>
         <div class="sum total"><span>Total</span><span id="total"><?= e(rupiah($cart['subtotal'] + ($ship ?? 0))) ?></span></div>
-        <button class="btn block" type="submit">Buat pesanan</button>
+        <button class="btn btn-accent block" type="submit">Buat pesanan</button>
         <p class="hint">Stok dikunci saat pesanan dibuat. Pesanan yang dibatalkan mengembalikan stok.</p>
     </aside>
 </form>
@@ -116,7 +121,11 @@ require __DIR__ . '/../inc/header.php';
     function fmt(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
     city.addEventListener('change', function () {
         var opt = city.options[city.selectedIndex], cost = opt.dataset.cost;
-        if (!cost) { document.getElementById('ship').textContent = 'Pilih kota'; return; }
+        if (!cost) {
+            document.getElementById('ship').textContent = 'Pilih kota';
+            document.getElementById('total').textContent = fmt(sub);
+            return;
+        }
         var c = sub >= free ? 0 : +cost;
         document.getElementById('ship').textContent = c === 0 ? 'Gratis' : fmt(c);
         document.getElementById('total').textContent = fmt(sub + c);

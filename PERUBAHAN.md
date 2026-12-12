@@ -43,6 +43,15 @@ Struktur database tidak diubah.
 | `public/orders.php` | Label status, gambar produk, dan total per pesanan. Query item kini ikut membaca ikon produk |
 | `public/assets/style.css` | Gaya untuk halaman-halaman tersebut |
 
+## Tahap 6: keranjang, checkout, pembayaran
+| File | Perubahan |
+|---|---|
+| `inc/bootstrap.php` | `checkout_steps()` (baru): penunjuk tahap Keranjang, Checkout, Bayar |
+| `public/cart.php` | Gambar produk, bar menuju gratis ongkir, tautan lanjut belanja |
+| `public/checkout.php` | Ringkasan bergambar; total ikut kembali ke subtotal bila pilihan kota dikosongkan |
+| `public/pay.php` | Penunjuk tahap dan tombol bayar yang lebih menonjol |
+| `public/assets/style.css` | Gaya untuk halaman-halaman tersebut |
+
 ## Sebelum dipublikasikan
 Ganti kata sandi `admin123` dan `user123` di `inc/seed.php`, lalu hapus `storage/app.sqlite`
 supaya database dibuat ulang (semua data uji ikut terhapus).

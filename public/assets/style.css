@@ -202,6 +202,25 @@ input[type=color] { padding: 2px; height: 44px; }
 .license em { font-style: normal; font-weight: 700; color: var(--accent); margin-left: 6px; }
 .license:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
 
+/* ---------- Keranjang & checkout ---------- */
+.progress-steps { list-style: none; display: flex; justify-content: center; gap: 28px; padding: 0; margin: 22px 0 0; font-weight: 600; font-size: .9rem; color: var(--muted); }
+.progress-steps li { display: flex; align-items: center; gap: 8px; }
+.progress-steps span { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #ece6d8; }
+.progress-steps .done span { background: var(--primary-soft); color: var(--primary-dark); }
+.progress-steps .current { color: var(--text); }
+.progress-steps .current span { background: var(--primary); color: #fff; }
+.cart-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+.cart-item .price { min-width: 96px; text-align: right; }
+.cart-item form { margin: 0; }
+.empty-icon { font-size: 3rem; margin: 0; }
+.empty .btn { color: #fff; }
+progress { width: 100%; height: 10px; margin-top: 8px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--primary-soft); }
+progress::-webkit-progress-bar { background: var(--primary-soft); }
+progress::-webkit-progress-value { background: var(--primary); }
+progress::-moz-progress-bar { background: var(--primary); }
+.cancel-order { display: block; margin: 8px auto 0; }
+@media (min-width: 761px) { .summary { position: sticky; top: 90px; } }
+
 /* ---------- Pesanan ---------- */
 .order-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .status { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
@@ -281,6 +300,10 @@ td.actions { white-space: nowrap; }
     .category-tabs .chip { white-space: nowrap; }
     .qty-form .btn { flex: 1; }
     .row-card { flex-wrap: wrap; }
+    .progress-steps { gap: 12px; font-size: .8rem; }
+    .cart-item { grid-template-columns: auto minmax(0, 1fr); }
+    .cart-item .qty-form, .cart-item .price { justify-self: start; text-align: left; }
+    .cart-item .cart-remove { justify-self: end; }
     .timeline { flex-wrap: wrap; }
     .timeline li { flex: 1 1 30%; }
     .footer-grid { grid-template-columns: 1fr; }

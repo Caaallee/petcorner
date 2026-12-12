@@ -253,6 +253,17 @@ function product_card(array $p): string
         . '</div></a>';
 }
 
+/** Penunjuk tahap belanja: 1 = keranjang, 2 = checkout, 3 = bayar. */
+function checkout_steps(int $current): string
+{
+    $html = '<ol class="progress-steps">';
+    foreach (['Keranjang', 'Checkout', 'Bayar'] as $i => $label) {
+        $class = $i + 1 < $current ? 'done' : ($i + 1 === $current ? 'current' : '');
+        $html .= '<li class="' . $class . '"><span>' . ($i + 1) . '</span>' . $label . '</li>';
+    }
+    return $html . '</ol>';
+}
+
 /** Produk yang cocok untuk satu hewan (jenis sama atau "semua", tahap usia sama atau "semua"). */
 function recommend_for_pet(array $pet, int $limit = 4): array
 {

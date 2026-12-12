@@ -32,29 +32,34 @@ $cart = cart_summary();
 $remaining = max(0, FREE_SHIPPING_MIN - $cart['subtotal']);
 require __DIR__ . '/../inc/header.php';
 ?>
+<?= checkout_steps(1) ?>
 <h1>Keranjang belanja</h1>
 
 <?php if (!$cart['lines']): ?>
-    <p class="empty">Keranjangmu masih kosong. <a href="<?= e(url('products.php')) ?>">Lihat produk</a></p>
+    <div class="empty">
+        <p class="empty-icon" aria-hidden="true">🛒</p>
+        <p>Keranjangmu masih kosong.</p>
+        <a class="btn" href="<?= e(url('products.php')) ?>">Lihat produk</a>
+    </div>
 <?php else: ?>
     <div class="two-col">
         <div>
             <?php foreach ($cart['lines'] as $l): ?>
-                <div class="row-card">
-                    <div class="mini" style="background:<?= e($l['color']) ?>"><?= e($l['icon']) ?></div>
-                    <div class="grow">
-                        <strong><?= e($l['name']) ?></strong><br>
+                <div class="row-card cart-item">
+                    <div class="mini"><?= product_image($l) ?></div>
+                    <div class="cart-name">
+                        <a href="<?= e(url('product.php?id=' . $l['id'])) ?>"><strong><?= e($l['name']) ?></strong></a><br>
                         <small class="muted"><?= e(rupiah($l['price'])) ?> · stok <?= (int) $l['stock'] ?></small>
                     </div>
                     <form method="post" class="qty-form">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="update">
                         <input type="hidden" name="product_id" value="<?= (int) $l['id'] ?>">
-                        <input type="number" name="qty" value="<?= (int) $l['qty'] ?>" min="1" max="<?= (int) $l['stock'] ?>">
+                        <input type="number" name="qty" value="<?= (int) $l['qty'] ?>" min="1" max="<?= (int) $l['stock'] ?>" aria-label="Jumlah <?= e($l['name']) ?>">
                         <button class="btn btn-ghost btn-small" type="submit">Ubah</button>
                     </form>
                     <div class="price"><?= e(rupiah($l['line_total'])) ?></div>
-                    <form method="post">
+                    <form method="post" class="cart-remove">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="remove">
                         <input type="hidden" name="product_id" value="<?= (int) $l['id'] ?>">
@@ -62,16 +67,18 @@ require __DIR__ . '/../inc/header.php';
                     </form>
                 </div>
             <?php endforeach; ?>
+            <p><a href="<?= e(url('products.php')) ?>">← Lanjut belanja</a></p>
         </div>
-        <aside class="panel">
+        <aside class="panel summary">
             <h3>Ringkasan</h3>
-            <div class="sum"><span>Subtotal</span><span><?= e(rupiah($cart['subtotal'])) ?></span></div>
+            <div class="sum total"><span>Subtotal</span><span class="price"><?= e(rupiah($cart['subtotal'])) ?></span></div>
+            <progress max="<?= (int) FREE_SHIPPING_MIN ?>" value="<?= (int) min($cart['subtotal'], FREE_SHIPPING_MIN) ?>" aria-label="Menuju gratis ongkir"></progress>
             <?php if ($remaining > 0): ?>
                 <p class="hint">Tambah <?= e(rupiah($remaining)) ?> lagi untuk gratis ongkir.</p>
             <?php else: ?>
                 <p class="hint good">🎉 Kamu mendapat gratis ongkir.</p>
             <?php endif; ?>
-            <a class="btn block" href="<?= e(url('checkout.php')) ?>">Lanjut ke checkout</a>
+            <a class="btn btn-accent block" href="<?= e(url('checkout.php')) ?>">Lanjut ke checkout</a>
         </aside>
     </div>
 <?php endif; ?>

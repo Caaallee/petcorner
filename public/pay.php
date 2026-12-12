@@ -44,6 +44,7 @@ $title = 'Pembayaran';
 $items = q('SELECT * FROM order_items WHERE order_id = ?', [$order['id']])->fetchAll();
 require __DIR__ . '/../inc/header.php';
 ?>
+<?= checkout_steps(3) ?>
 <h1>Pembayaran</h1>
 <div class="two-col">
     <form method="post" class="panel">
@@ -55,12 +56,12 @@ require __DIR__ . '/../inc/header.php';
                 <span><?= e($m) ?></span>
             </label>
         <?php endforeach; ?>
-        <button class="btn block" type="submit">Simulasikan pembayaran berhasil</button>
+        <button class="btn btn-accent block" type="submit">Simulasikan pembayaran berhasil</button>
         <p class="hint">Ini simulasi. Tidak ada uang sungguhan yang diproses.</p>
-        <button class="linkbtn danger" type="submit" name="action" value="cancel"
+        <button class="linkbtn danger cancel-order" type="submit" name="action" value="cancel"
                 onclick="return confirm('Batalkan pesanan ini?')">Batalkan pesanan</button>
     </form>
-    <aside class="panel">
+    <aside class="panel summary">
         <h3>Pesanan <?= e($order['code']) ?></h3>
         <?php foreach ($items as $it): ?>
             <div class="sum"><span><?= e($it['name']) ?> × <?= (int) $it['qty'] ?></span><span><?= e(rupiah($it['price'] * $it['qty'])) ?></span></div>
