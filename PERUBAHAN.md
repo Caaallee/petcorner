@@ -62,6 +62,12 @@ Struktur database tidak diubah.
 | `public/admin/product_form.php` | Petunjuk mengganti foto; warna bawaan mengikuti tema |
 | `public/assets/style.css` | Di HP, tabel admin menjadi kartu |
 
+## Tahap 8: penutup
+| File | Perubahan |
+|---|---|
+| `.htaccess` (baru, di folder utama) | Menolak akses ke folder `.git`, file `.md`, dan `.sqlite` |
+| `inc/bootstrap.php` | Cookie login dibuat lebih aman |
+| `README.md` | Struktur folder terbaru dan panduan publikasi online |
+
 ## Sebelum dipublikasikan
-Ganti kata sandi `admin123` dan `user123` di `inc/seed.php`, lalu hapus `storage/app.sqlite`
-supaya database dibuat ulang (semua data uji ikut terhapus).
+Ikuti bagian **Publikasi online** di `README.md`.

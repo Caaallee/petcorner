@@ -1,5 +1,7 @@
 # PetCorner: Toko Perlengkapan Hewan Peliharaan
 
+Riwayat pengembangan tampilan ada di `PERUBAHAN.md`.
+
 Proyek starter untuk tugas kuliah: toko web fiktif yang menjual makanan, perawatan, mainan, dan aksesori hewan. Fitur pembedanya adalah **profil hewan peliharaan** dengan **rekomendasi produk** dan **pengingat beli ulang**. Dibuat dengan **PHP native + SQLite**, jadi tidak perlu install database apa pun.
 
 > Seluruh produk, harga, dan pembayaran di proyek ini hanya simulasi.
@@ -34,6 +36,8 @@ Database dibuat otomatis saat pertama kali dibuka (`storage/app.sqlite`). Untuk 
 
 Akun pembeli sudah punya dua hewan (kucing Mochi dan anjing Bruno) dan satu pesanan lama, sehingga pengingat beli ulang langsung tampil di beranda.
 
+Akun demo tidak ditampilkan di halaman login. Untuk menampilkannya saat uji di komputer sendiri, ubah `SHOW_DEMO_ACCOUNTS` menjadi `true` di `inc/bootstrap.php`.
+
 ## Fitur
 
 **Pembeli**
@@ -65,7 +69,11 @@ petcorner/
 │   ├── cart.php, checkout.php, pay.php, orders.php, account.php
 │   ├── login.php, register.php, logout.php
 │   ├── admin/              Halaman admin
-│   └── assets/style.css
+│   └── assets/
+│       ├── style.css       Seluruh tampilan (warna di bagian :root)
+│       ├── app.js          Tombol menu di HP
+│       ├── logo.svg, hero.svg
+│       └── products/       Gambar produk (lihat CARA-GANTI-FOTO.txt)
 └── storage/app.sqlite      Dibuat otomatis
 ```
 
@@ -108,11 +116,27 @@ Pengurangan stok memakai `UPDATE ... WHERE stock >= jumlah` di dalam transaksi, 
 - Ongkir dan total dihitung ulang di server, bukan dipercaya dari browser
 - Pesanan hanya bisa dilihat dan dibayar oleh pemiliknya
 
+## Publikasi online
+
+**Syarat hosting:** PHP 8.1 atau lebih baru, ekstensi `pdo_sqlite`, server Apache (agar file `.htaccess` berlaku), dan HTTPS. Layanan situs statis tidak bisa menjalankan PHP.
+
+1. Di komputer, buat salinan folder proyek khusus untuk diunggah.
+2. Di salinan itu, ganti `admin123` dan `user123` di `inc/seed.php` dengan kata sandi yang kuat.
+3. Pastikan `SHOW_DEMO_ACCOUNTS` bernilai `false`.
+4. Jangan sertakan folder `.git` dan file `storage/app.sqlite`. Database baru dibuat otomatis di server.
+5. Unggah seluruh isi salinan, termasuk file `.htaccess` (file berawalan titik sering tersembunyi).
+6. Bila hosting mengizinkan, arahkan domain ke folder `public`. Bila tidak, alamat toko berakhiran `/public/`.
+7. Pastikan folder `storage` boleh ditulisi oleh server.
+8. Uji: alamat `.../storage/app.sqlite` dan `.../inc/bootstrap.php` harus ditolak (ganti `...` dengan alamat folder proyek). Lalu coba daftar, belanja, dan login admin.
+9. Cadangkan `storage/app.sqlite` di server secara berkala.
+
+Toko ini fiktif dan pembayarannya simulasi. Jangan meminta uang atau data asli dari pengunjung.
+
 ## Ide pengembangan (untuk nilai tambah)
 
 1. **Payment gateway sungguhan** (Midtrans/Xendit mode sandbox): ganti tombol simulasi di `pay.php` dengan transaksi dan endpoint webhook.
 2. Integrasi cek ongkir via API (RajaOngkir) menggantikan tabel `shipping_rates`.
-3. Upload foto produk (saat ini memakai ikon emoji dan warna).
+3. Upload foto produk lewat halaman admin (saat ini foto ditaruh manual di `public/assets/products/`).
 4. Kupon diskon dan program poin.
 5. Notifikasi pengingat beli ulang lewat email atau WhatsApp.
 6. Ganti SQLite dengan MySQL: ubah DSN di `inc/bootstrap.php` dan sesuaikan `database/schema.sql` (`AUTOINCREMENT` menjadi `AUTO_INCREMENT`, `datetime('now')` menjadi `CURRENT_TIMESTAMP`; query `ON CONFLICT` di `product.php` menjadi `ON DUPLICATE KEY UPDATE`).

@@ -1,0 +1,15 @@
+# Lindungi file internal bila seluruh folder proyek berada di server web (XAMPP / hosting).
+<IfModule mod_alias.c>
+    # Folder .git menyimpan riwayat kode
+    RedirectMatch 404 /\.git
+</IfModule>
+
+<FilesMatch "\.(md|sqlite)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
