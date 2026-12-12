@@ -47,31 +47,50 @@ $avg = $reviews ? array_sum(array_column($reviews, 'rating')) / count($reviews) 
 $forLabel = $p['species'] === 'semua' ? 'Semua hewan' : (SPECIES[$p['species']] ?? $p['species']);
 $stageLabel = $p['life_stage'] === 'semua' ? 'Semua usia' : (STAGES[$p['life_stage']] ?? $p['life_stage']);
 
+// Produk lain dalam kategori yang sama
+$related = q('SELECT * FROM products WHERE category_id = ? AND id <> ? AND is_active = 1 AND stock > 0 ORDER BY (species = ?) DESC, id LIMIT 4',
+    [$p['category_id'], $p['id'], $p['species']])->fetchAll();
+
 require __DIR__ . '/../inc/header.php';
 ?>
+<div class="breadcrumb">
+    <a href="<?= e(url()) ?>">Beranda</a> /
+    <a href="<?= e(url('products.php')) ?>">Produk</a> /
+    <a href="<?= e(url('products.php?cat=' . $p['category_id'])) ?>"><?= e($p['category_name']) ?></a>
+</div>
 <div class="detail">
-    <div class="thumb big" style="background:linear-gradient(135deg,<?= e($p['color']) ?>,#1f2937)"><span><?= e($p['icon']) ?></span></div>
-    <div>
-        <small class="muted"><?= e($p['category_name']) ?></small>
+    <div class="thumb big"><?= product_image($p) ?></div>
+    <div class="detail-info">
+        <span class="tag"><?= e($p['category_name']) ?></span>
         <h1><?= e($p['name']) ?></h1>
         <p class="rating"><?= $reviews ? '<span class="stars">' . stars($avg) . '</span> ' . number_format($avg, 1) . ' (' . count($reviews) . ' ulasan)' : '<span class="muted">Belum ada ulasan</span>' ?></p>
         <p class="price big-price"><?= e(rupiah($p['price'])) ?></p>
-        <p><?= nl2br(e($p['description'])) ?></p>
-        <p><span class="tag"><?= e($forLabel) ?></span> <span class="tag"><?= e($stageLabel) ?></span>
-        <?php if ($p['consume_days']): ?><span class="tag">Habis ± <?= (int) $p['consume_days'] ?> hari</span><?php endif; ?></p>
 
         <?php if ((int) $p['stock'] < 1): ?>
-            <p class="out"><strong>Stok habis</strong></p>
+            <p class="out">Stok habis</p>
         <?php else: ?>
-            <p class="muted">Stok: <?= (int) $p['stock'] ?><?= (int) $p['stock'] <= LOW_STOCK ? ' <span class="low">(menipis)</span>' : '' ?></p>
+            <p class="<?= (int) $p['stock'] <= LOW_STOCK ? 'low' : 'in-stock' ?>">
+                <?= (int) $p['stock'] <= LOW_STOCK ? 'Stok menipis, sisa ' . (int) $p['stock'] : 'Stok tersedia: ' . (int) $p['stock'] ?>
+            </p>
             <form method="post" action="<?= e(url('cart.php')) ?>" class="qty-form">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="add">
                 <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
-                <input type="number" name="qty" value="1" min="1" max="<?= (int) $p['stock'] ?>">
-                <button class="btn" type="submit">+ Tambah ke keranjang</button>
+                <input type="number" name="qty" value="1" min="1" max="<?= (int) $p['stock'] ?>" aria-label="Jumlah">
+                <button class="btn btn-accent" type="submit">+ Tambah ke keranjang</button>
             </form>
         <?php endif; ?>
+        <p class="hint">Gratis ongkir untuk belanja mulai <?= e(rupiah(FREE_SHIPPING_MIN)) ?>.</p>
+
+        <h2>Deskripsi</h2>
+        <p><?= nl2br(e($p['description'])) ?></p>
+
+        <h2>Informasi produk</h2>
+        <dl class="specs">
+            <div><dt>Untuk hewan</dt><dd><?= e($forLabel) ?></dd></div>
+            <div><dt>Tahap usia</dt><dd><?= e($stageLabel) ?></dd></div>
+            <?php if ($p['consume_days']): ?><div><dt>Perkiraan habis</dt><dd>± <?= (int) $p['consume_days'] ?> hari</dd></div><?php endif; ?>
+        </dl>
     </div>
 </div>
 
@@ -99,4 +118,10 @@ require __DIR__ . '/../inc/header.php';
     <?php endforeach; ?>
     <?php if (!$reviews && !$canReview): ?><p class="muted">Ulasan bisa ditulis setelah kamu membeli produk ini.</p><?php endif; ?>
 </section>
+<?php if ($related): ?>
+    <section>
+        <h2>Produk terkait</h2>
+        <div class="grid"><?php foreach ($related as $item) echo product_card($item); ?></div>
+    </section>
+<?php endif; ?>
 <?php require __DIR__ . '/../inc/footer.php'; ?>

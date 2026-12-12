@@ -212,18 +212,45 @@ function stars(float $avg): string
     return str_repeat('★', $full) . str_repeat('☆', 5 - $full);
 }
 
+/**
+ * Gambar produk. Urutan pencarian di public/assets/products/:
+ * foto milik sendiri (ID.webp/jpg/jpeg/png), lalu ilustrasi (ID.svg), lalu emoji.
+ */
+function product_image(array $p): string
+{
+    foreach (['webp', 'jpg', 'jpeg', 'png', 'svg'] as $ext) {
+        $file = 'assets/products/' . (int) $p['id'] . '.' . $ext;
+        if (is_file(BASE_DIR . '/public/' . $file)) {
+            $src = url($file) . '?v=' . filemtime(BASE_DIR . '/public/' . $file);
+            return '<img src="' . e($src) . '" alt="' . e($p['name']) . '" loading="lazy">';
+        }
+    }
+    return '<span style="background:' . e($p['color']) . '22">' . e($p['icon']) . '</span>';
+}
+
+function category_name(int $id): string
+{
+    static $names = null;
+    if ($names === null) {
+        $names = q('SELECT id, name FROM categories')->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+    return $names[$id] ?? '';
+}
+
 function product_card(array $p): string
 {
-    $href = url('product.php?id=' . $p['id']);
-    $stock = (int) $p['stock'] < 1
-        ? '<small class="out">Stok habis</small>'
-        : ((int) $p['stock'] <= LOW_STOCK ? '<small class="low">Sisa ' . (int) $p['stock'] . '</small>' : '');
+    $stock = (int) $p['stock'];
+    $label = $stock < 1
+        ? '<em class="stock-label sold">Stok habis</em>'
+        : ($stock <= LOW_STOCK ? '<em class="stock-label">Sisa ' . $stock . '</em>' : '');
     $for = $p['species'] === 'semua' ? 'Semua hewan' : (SPECIES[$p['species']] ?? $p['species']);
-    return '<a class="card product" href="' . e($href) . '">'
-        . '<div class="thumb" style="background:linear-gradient(135deg,' . e($p['color']) . ',#1f2937)"><span>' . e($p['icon']) . '</span></div>'
-        . '<div class="card-body"><small class="muted">' . e($for) . '</small>'
+    return '<a class="card product' . ($stock < 1 ? ' is-sold' : '') . '" href="' . e(url('product.php?id=' . $p['id'])) . '">'
+        . '<div class="thumb">' . product_image($p) . $label . '</div>'
+        . '<div class="card-body"><small class="card-category">' . e(category_name((int) $p['category_id'])) . '</small>'
         . '<h3>' . e($p['name']) . '</h3>'
-        . '<div class="price">' . e(rupiah($p['price'])) . '</div>' . $stock . '</div></a>';
+        . '<p class="card-desc">' . e($p['description']) . '</p>'
+        . '<div class="card-foot"><span class="price">' . e(rupiah($p['price'])) . '</span><small class="muted">' . e($for) . '</small></div>'
+        . '</div></a>';
 }
 
 /** Produk yang cocok untuk satu hewan (jenis sama atau "semua", tahap usia sama atau "semua"). */

@@ -48,24 +48,34 @@ $categories = q('SELECT * FROM categories ORDER BY id')->fetchAll();
 
 require __DIR__ . '/../inc/header.php';
 ?>
-<h1>Produk</h1>
+<div class="page-head">
+    <h1>Katalog produk</h1>
+    <p class="muted">Temukan kebutuhan hewan peliharaanmu. Gunakan pencarian dan filter di bawah.</p>
+</div>
+
+<div class="chips category-tabs">
+    <a class="chip<?= $cat === 0 ? ' active' : '' ?>" href="<?= e(url('products.php')) ?>">Semua</a>
+    <?php foreach ($categories as $c): ?>
+        <a class="chip<?= $cat === (int) $c['id'] ? ' active' : '' ?>" href="<?= e(url('products.php?cat=' . $c['id'])) ?>"><?= e($c['icon'] . ' ' . $c['name']) ?></a>
+    <?php endforeach; ?>
+</div>
 
 <form method="get" class="filters">
-    <input type="search" name="q" value="<?= e($search) ?>" placeholder="Cari produk...">
-    <select name="species">
+    <input type="search" name="q" aria-label="Cari produk" value="<?= e($search) ?>" placeholder="Cari produk...">
+    <select name="species" aria-label="Jenis hewan">
         <option value="">Semua hewan</option>
         <?php foreach (SPECIES as $key => $label): ?>
             <option value="<?= e($key) ?>" <?= $species === $key ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
     </select>
-    <select name="cat">
+    <select name="cat" aria-label="Kategori">
         <option value="0">Semua kategori</option>
         <?php foreach ($categories as $c): ?>
             <option value="<?= (int) $c['id'] ?>" <?= $cat === (int) $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
         <?php endforeach; ?>
     </select>
     <?php if ($pets): ?>
-        <select name="pet">
+        <select name="pet" aria-label="Untuk hewanku">
             <option value="0">Untuk hewanku (opsional)</option>
             <?php foreach ($pets as $pp): ?>
                 <option value="<?= (int) $pp['id'] ?>" <?= $pet && (int) $pet['id'] === (int) $pp['id'] ? 'selected' : '' ?>>
@@ -74,12 +84,13 @@ require __DIR__ . '/../inc/header.php';
             <?php endforeach; ?>
         </select>
     <?php endif; ?>
-    <select name="sort">
+    <select name="sort" aria-label="Urutkan">
         <option value="new" <?= $sort === 'new' ? 'selected' : '' ?>>Terbaru</option>
         <option value="cheap" <?= $sort === 'cheap' ? 'selected' : '' ?>>Termurah</option>
         <option value="expensive" <?= $sort === 'expensive' ? 'selected' : '' ?>>Termahal</option>
     </select>
     <button class="btn" type="submit">Terapkan</button>
+    <a class="filter-reset" href="<?= e(url('products.php')) ?>">Atur ulang</a>
 </form>
 
 <?php if ($pet): ?>
@@ -88,7 +99,7 @@ require __DIR__ . '/../inc/header.php';
 <?php endif; ?>
 
 <?php if (!$products): ?>
-    <p class="empty">Tidak ada produk yang cocok dengan filtermu.</p>
+    <p class="empty">Tidak ada produk yang cocok dengan filtermu. <a href="<?= e(url('products.php')) ?>">Lihat semua produk</a></p>
 <?php else: ?>
     <p class="muted"><?= count($products) ?> produk ditemukan</p>
     <div class="grid"><?php foreach ($products as $p) echo product_card($p); ?></div>

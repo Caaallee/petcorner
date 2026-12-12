@@ -1,0 +1,8 @@
+Cara memakai foto sendiri untuk sebuah produk
+=============================================
+1. Lihat nomor ID produk di alamat halaman detailnya, misalnya product.php?id=5
+2. Simpan foto di folder ini dengan nama nomor tersebut: 5.jpg (boleh juga .jpeg, .png, atau .webp)
+3. Muat ulang halaman. Foto otomatis menggantikan ilustrasi.
+
+Saran: ukuran mendatar dengan perbandingan 4:3, misalnya 800 x 600 piksel.
+Gunakan foto milik sendiri atau foto yang bebas dipakai.

@@ -26,6 +26,15 @@ Struktur database tidak diubah.
 | `public/assets/hero.svg` (baru) | Ilustrasi kucing dan anjing, dibuat khusus untuk proyek ini |
 | `public/assets/style.css` | Gaya untuk bagian-bagian beranda, termasuk tampilan HP |
 
+## Tahap 4: katalog, detail produk, gambar
+| File | Perubahan |
+|---|---|
+| `inc/bootstrap.php` | `product_image()` dan `category_name()` (baru); kartu produk dengan gambar, kategori, deskripsi singkat, label stok |
+| `public/products.php` | Judul, tab kategori, tombol Atur ulang |
+| `public/product.php` | Jejak navigasi, tabel informasi produk, produk terkait |
+| `public/assets/products/` (baru) | 15 ilustrasi produk dan petunjuk mengganti dengan foto sendiri |
+| `public/assets/style.css` | Gaya kartu, katalog, dan detail |
+
 ## Sebelum dipublikasikan
 Ganti kata sandi `admin123` dan `user123` di `inc/seed.php`, lalu hapus `storage/app.sqlite`
 supaya database dibuat ulang (semua data uji ikut terhapus).
