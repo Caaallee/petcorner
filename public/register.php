@@ -38,12 +38,23 @@ $title = 'Daftar';
 require __DIR__ . '/../inc/header.php';
 ?>
 <div class="auth">
-    <h1>Buat akun</h1>
+    <div class="auth-side">
+        <img src="<?= e(url('assets/hero.svg')) ?>" alt="" width="520" height="420">
+        <h2>Gabung dengan PetCorner</h2>
+        <ul>
+            <li>Simpan data hewan peliharaan</li>
+            <li>Dapat rekomendasi produk yang cocok</li>
+            <li>Belanja dan lacak pesanan</li>
+        </ul>
+    </div>
     <form method="post" class="panel form">
+        <h1>Buat akun</h1>
+        <p class="muted">Gratis, cukup nama, email, dan kata sandi.</p>
         <?= csrf_field() ?>
-        <label>Nama <input type="text" name="name" value="<?= e($name) ?>" required></label>
-        <label>Email <input type="email" name="email" value="<?= e($email) ?>" required></label>
-        <label>Kata sandi <input type="password" name="password" minlength="6" required></label>
+        <label>Nama <input type="text" name="name" autocomplete="name" value="<?= e($name) ?>" required></label>
+        <label>Email <input type="email" name="email" autocomplete="email" value="<?= e($email) ?>" required></label>
+        <label>Kata sandi <input type="password" name="password" autocomplete="new-password" minlength="6" required></label>
+        <p class="hint">Minimal 6 karakter.</p>
         <button class="btn block" type="submit">Daftar</button>
         <p class="hint">Sudah punya akun? <a href="<?= e(url('login.php')) ?>">Masuk</a></p>
     </form>

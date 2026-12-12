@@ -30,14 +30,17 @@ $pets = q('SELECT * FROM pets WHERE user_id = ? ORDER BY id', [$user['id']])->fe
 $reminders = reorder_reminders((int) $user['id']);
 require __DIR__ . '/../inc/header.php';
 ?>
-<h1>Hewanku</h1>
+<div class="page-head">
+    <h1>Hewanku</h1>
+    <p class="muted">Simpan data hewan peliharaanmu untuk mendapat rekomendasi produk yang cocok.</p>
+</div>
 
 <?php if ($reminders): ?>
     <section>
         <h2>⏰ Pengingat beli ulang</h2>
         <?php foreach ($reminders as $r): ?>
             <div class="row-card">
-                <div class="mini" style="background:<?= e($r['color']) ?>"><?= e($r['icon']) ?></div>
+                <div class="mini"><?= product_image($r) ?></div>
                 <div class="grow">
                     <strong><?= e($r['name']) ?></strong><br>
                     <small class="muted"><?= $r['days_left'] > 0 ? 'Perkiraan habis dalam ' . (int) $r['days_left'] . ' hari' : 'Perkiraan sudah habis' ?></small>
@@ -49,17 +52,21 @@ require __DIR__ . '/../inc/header.php';
     </section>
 <?php endif; ?>
 
-<div class="two-col">
+<div class="two-col pet-layout<?= $pets ? '' : ' no-pets' ?>">
     <section>
         <?php if (!$pets): ?>
-            <p class="empty">Belum ada hewan peliharaan. Tambahkan di formulir sebelah untuk mendapat rekomendasi produk.</p>
+            <p class="empty">Belum ada hewan peliharaan. Isi formulir <strong>Tambah hewan</strong> untuk mendapat rekomendasi produk.</p>
         <?php endif; ?>
         <?php foreach ($pets as $pet): $recs = recommend_for_pet($pet); ?>
             <div class="panel">
                 <div class="order-head">
-                    <div>
-                        <h3><?= e(SPECIES[$pet['species']]) ?> <?= e($pet['name']) ?></h3>
-                        <small class="muted"><?= e(STAGES[$pet['life_stage']]) ?></small>
+                    <div class="pet-head">
+                        <?php [$emoji, $jenis] = explode(' ', SPECIES[$pet['species']], 2); ?>
+                        <span class="pet-avatar" aria-hidden="true"><?= e($emoji) ?></span>
+                        <div>
+                            <h3><?= e($pet['name']) ?></h3>
+                            <span class="tag"><?= e($jenis) ?></span><span class="tag"><?= e(STAGES[$pet['life_stage']]) ?></span>
+                        </div>
                     </div>
                     <form method="post">
                         <?= csrf_field() ?>

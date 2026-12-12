@@ -35,6 +35,14 @@ Struktur database tidak diubah.
 | `public/assets/products/` (baru) | 15 ilustrasi produk dan petunjuk mengganti dengan foto sendiri |
 | `public/assets/style.css` | Gaya kartu, katalog, dan detail |
 
+## Tahap 5: halaman pembeli
+| File | Perubahan |
+|---|---|
+| `public/login.php`, `public/register.php` | Kartu dua kolom dengan ilustrasi; isian otomatis browser |
+| `public/account.php` | Kartu hewan dengan ikon dan label; gambar pada pengingat |
+| `public/orders.php` | Label status, gambar produk, dan total per pesanan. Query item kini ikut membaca ikon produk |
+| `public/assets/style.css` | Gaya untuk halaman-halaman tersebut |
+
 ## Sebelum dipublikasikan
 Ganti kata sandi `admin123` dan `user123` di `inc/seed.php`, lalu hapus `storage/app.sqlite`
 supaya database dibuat ulang (semua data uji ikut terhapus).

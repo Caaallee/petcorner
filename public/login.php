@@ -22,11 +22,21 @@ $title = 'Masuk';
 require __DIR__ . '/../inc/header.php';
 ?>
 <div class="auth">
-    <h1>Masuk</h1>
+    <div class="auth-side">
+        <img src="<?= e(url('assets/hero.svg')) ?>" alt="" width="520" height="420">
+        <h2>Senang bertemu lagi!</h2>
+        <ul>
+            <li>Pantau status pesananmu</li>
+            <li>Lihat pengingat beli ulang</li>
+            <li>Rekomendasi sesuai hewanmu</li>
+        </ul>
+    </div>
     <form method="post" class="panel form">
+        <h1>Masuk</h1>
+        <p class="muted">Selamat datang kembali.</p>
         <?= csrf_field() ?>
-        <label>Email <input type="email" name="email" value="<?= e($email) ?>" required autofocus></label>
-        <label>Kata sandi <input type="password" name="password" required></label>
+        <label>Email <input type="email" name="email" autocomplete="email" value="<?= e($email) ?>" required autofocus></label>
+        <label>Kata sandi <input type="password" name="password" autocomplete="current-password" required></label>
         <button class="btn block" type="submit">Masuk</button>
         <p class="hint">Belum punya akun? <a href="<?= e(url('register.php')) ?>">Daftar</a></p>
         <?php if (SHOW_DEMO_ACCOUNTS): ?>
