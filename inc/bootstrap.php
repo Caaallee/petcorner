@@ -368,15 +368,25 @@ function initial(string $name): string
     return mb_strtoupper(mb_substr(trim($name), 0, 1));
 }
 
-/** Menu tab di halaman admin. $current: 'index', 'products', atau 'orders'. */
-function admin_nav(string $current): string
+/** Pembuka halaman admin: menu samping + area isi. Tutup dengan admin_close(). */
+function admin_open(string $current): string
 {
-    $html = '<nav class="admin-nav" aria-label="Menu admin">';
-    foreach (['index' => '📊 Ringkasan', 'products' => '📦 Produk', 'orders' => '🧾 Pesanan'] as $page => $label) {
+    $waiting = (int) q("SELECT COUNT(*) FROM orders WHERE status = 'paid'")->fetchColumn();
+    $menu = ['index' => ['grid', 'Ringkasan'], 'products' => ['box', 'Produk'],
+             'orders' => ['list', 'Pesanan'], 'customers' => ['users', 'Pelanggan']];
+    $html = '<div class="admin-layout"><aside class="admin-side"><p class="admin-title">Panel admin</p>'
+        . '<nav class="admin-nav" aria-label="Menu admin">';
+    foreach ($menu as $page => [$iconName, $label]) {
         $active = $page === $current ? ' class="active" aria-current="page"' : '';
-        $html .= '<a href="' . e(url('admin/' . $page . '.php')) . '"' . $active . '>' . $label . '</a>';
+        $badge = $page === 'orders' && $waiting ? ' <span class="badge" title="Perlu dikemas">' . $waiting . '</span>' : '';
+        $html .= '<a href="' . e(url('admin/' . $page . '.php')) . '"' . $active . '>' . icon($iconName) . ' ' . $label . $badge . '</a>';
     }
-    return $html . '</nav>';
+    return $html . '<a href="' . e(url()) . '">' . icon('home') . ' Lihat toko</a></nav></aside><div class="admin-content">';
+}
+
+function admin_close(): string
+{
+    return '</div></div>';
 }
 
 /** Penunjuk tahap belanja: 1 = keranjang, 2 = checkout, 3 = bayar. */

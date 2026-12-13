@@ -1,4 +1,9 @@
 </main>
+<?php if (!empty($isAdminPage)): ?>
+<footer class="admin-footer">&copy; <?= date('Y') ?> <?= e(APP_NAME) ?> · Panel admin (toko fiktif untuk tugas kuliah)</footer>
+</body>
+</html>
+<?php return; endif; ?>
 <footer class="footer">
     <div class="container">
         <div class="footer-grid">

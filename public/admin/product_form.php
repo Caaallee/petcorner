@@ -61,8 +61,8 @@ $title = $p && isset($p['id']) ? 'Edit Produk' : 'Produk Baru';
 $v = fn(string $k, $default = '') => e($p[$k] ?? $default);
 require __DIR__ . '/../../inc/header.php';
 ?>
-<h1><?= e($title) ?></h1>
-<?= admin_nav('products') ?>
+<?= admin_open('products') ?>
+<div class="page-head"><h1><?= e($title) ?></h1></div>
 <?php if (!empty($p['id'])): ?>
     <div class="panel photo-info">
         <div class="mini"><?= product_image($p) ?></div>
@@ -89,7 +89,7 @@ require __DIR__ . '/../../inc/header.php';
         <label>Untuk jenis hewan
             <select name="species">
                 <option value="semua">Semua hewan</option>
-                <?php foreach (SPECIES as $k => $l): ?><option value="<?= e($k) ?>" <?= ($p['species'] ?? '') === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
+                <?php foreach (SPECIES as $k => $l): ?><option value="<?= e($k) ?>" <?= ($p['species'] ?? '') === $k ? 'selected' : '' ?>><?= e(species_name($k)) ?></option><?php endforeach; ?>
             </select>
         </label>
         <label>Untuk usia
@@ -110,4 +110,5 @@ require __DIR__ . '/../../inc/header.php';
     <button class="btn" type="submit">Simpan</button>
     <a class="btn btn-ghost" href="<?= e(url('admin/products.php')) ?>">Batal</a>
 </form>
+<?= admin_close() ?>
 <?php require __DIR__ . '/../../inc/footer.php'; ?>

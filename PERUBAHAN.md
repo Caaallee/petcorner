@@ -118,5 +118,14 @@ Catatan: setelah ganti kata sandi, perangkat lain yang sudah login belum otomati
 | `public/pay.php` | Total besar, metode dikelompokkan |
 | `public/login.php`, `register.php`, `inc/bootstrap.php` | Setelah masuk/daftar dari checkout, kembali ke checkout |
 
+## Redesign 5: dashboard admin
+| File | Perubahan |
+|---|---|
+| `public/admin/customers.php` (baru) | Daftar pelanggan (hanya lihat, tanpa kata sandi), bisa dicari |
+| `public/admin/index.php` | Enam kartu angka, grafik penjualan 7 hari |
+| `public/admin/products.php` | Pencarian produk |
+| `public/admin/orders.php`, `product_form.php` | Tata letak baru |
+| `inc/bootstrap.php`, `header.php`, `footer.php`, `icons.php`, `style.css` | Menu samping admin |
+
 ## Sebelum dipublikasikan
 Ikuti bagian **Publikasi online** di `README.md`.

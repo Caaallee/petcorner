@@ -18,11 +18,11 @@ $active = fn(string ...$names): string => in_array($page, $names, true) ? ' clas
     <meta name="theme-color" content="#5f7a61">
     <title><?= e($title) ?> | <?= e(APP_NAME) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/logo.svg')) ?>">
-    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=12">
+    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=13">
     <script>document.documentElement.className = 'js';</script>
     <script src="<?= e(url('assets/app.js')) ?>" defer></script>
 </head>
-<body>
+<body<?= $isAdminPage ? ' class="is-admin"' : '' ?>>
 <header class="topbar">
     <div class="container topbar-main">
         <a class="brand" href="<?= e(url()) ?>">

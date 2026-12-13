@@ -48,8 +48,8 @@ $tabs = ['' => 'Semua'] + ORDER_FLOW + ['cancelled' => 'Dibatalkan'];
 
 require __DIR__ . '/../../inc/header.php';
 ?>
-<h1>Kelola pesanan</h1>
-<?= admin_nav('orders') ?>
+<?= admin_open('orders') ?>
+<div class="page-head"><h1>Kelola pesanan</h1><p class="muted">Proses pesanan sesuai urutan: dibayar, dikemas, dikirim, selesai.</p></div>
 <div class="chips status-tabs">
     <?php foreach ($tabs as $k => $l): ?>
         <a class="chip<?= $status === $k ? ' active' : '' ?>" href="<?= e(url('admin/orders.php' . ($k !== '' ? '?status=' . $k : ''))) ?>">
@@ -95,4 +95,5 @@ require __DIR__ . '/../../inc/header.php';
     </tbody>
 </table>
 </div>
+<?= admin_close() ?>
 <?php require __DIR__ . '/../../inc/footer.php'; ?>
