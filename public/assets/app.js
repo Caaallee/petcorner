@@ -9,3 +9,9 @@
         button.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 })();
+
+// Di layar lebar, panel filter katalog selalu terbuka.
+(function () {
+    var box = document.querySelector('.filter-box');
+    if (box && window.matchMedia('(min-width: 761px)').matches) box.open = true;
+})();

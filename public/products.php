@@ -48,60 +48,87 @@ $categories = q('SELECT * FROM categories ORDER BY id')->fetchAll();
 
 require __DIR__ . '/../inc/header.php';
 ?>
+<?php
+$heading = 'Semua produk';
+if ($search !== '') {
+    $heading = 'Hasil pencarian "' . $search . '"';
+} elseif ($pet) {
+    $heading = 'Produk untuk ' . $pet['name'];
+} elseif ($cat > 0 && category_name($cat) !== '') {
+    $heading = category_name($cat);
+} elseif (isset(SPECIES[$species])) {
+    $heading = 'Kebutuhan ' . species_name($species);
+}
+$filtered = $search !== '' || $species !== '' || $cat > 0 || $pet || $sort !== 'new';
+?>
+<div class="breadcrumb"><a href="<?= e(url()) ?>">Beranda</a> / Katalog</div>
 <div class="page-head">
-    <h1>Katalog produk</h1>
-    <p class="muted">Temukan kebutuhan hewan peliharaanmu. Gunakan pencarian dan filter di bawah.</p>
+    <h1><?= e($heading) ?></h1>
+    <p class="muted"><?= count($products) ?> produk ditemukan</p>
 </div>
 
 <div class="chips category-tabs">
     <a class="chip<?= $cat === 0 ? ' active' : '' ?>" href="<?= e(url('products.php')) ?>">Semua</a>
     <?php foreach ($categories as $c): ?>
-        <a class="chip<?= $cat === (int) $c['id'] ? ' active' : '' ?>" href="<?= e(url('products.php?cat=' . $c['id'])) ?>"><?= e($c['icon'] . ' ' . $c['name']) ?></a>
+        <a class="chip<?= $cat === (int) $c['id'] ? ' active' : '' ?>" href="<?= e(url('products.php?cat=' . $c['id'])) ?>"><?= category_icon((int) $c['id']) ?> <?= e($c['name']) ?></a>
     <?php endforeach; ?>
 </div>
 
-<form method="get" class="filters">
-    <input type="search" name="q" aria-label="Cari produk" value="<?= e($search) ?>" placeholder="Cari produk...">
-    <select name="species" aria-label="Jenis hewan">
-        <option value="">Semua hewan</option>
-        <?php foreach (SPECIES as $key => $label): ?>
-            <option value="<?= e($key) ?>" <?= $species === $key ? 'selected' : '' ?>><?= e($label) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <select name="cat" aria-label="Kategori">
-        <option value="0">Semua kategori</option>
-        <?php foreach ($categories as $c): ?>
-            <option value="<?= (int) $c['id'] ?>" <?= $cat === (int) $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <?php if ($pets): ?>
-        <select name="pet" aria-label="Untuk hewanku">
-            <option value="0">Untuk hewanku (opsional)</option>
-            <?php foreach ($pets as $pp): ?>
-                <option value="<?= (int) $pp['id'] ?>" <?= $pet && (int) $pet['id'] === (int) $pp['id'] ? 'selected' : '' ?>>
-                    <?= e($pp['name']) ?> (<?= e($pp['species']) ?>, <?= e($pp['life_stage']) ?>)
-                </option>
-            <?php endforeach; ?>
-        </select>
-    <?php endif; ?>
-    <select name="sort" aria-label="Urutkan">
-        <option value="new" <?= $sort === 'new' ? 'selected' : '' ?>>Terbaru</option>
-        <option value="cheap" <?= $sort === 'cheap' ? 'selected' : '' ?>>Termurah</option>
-        <option value="expensive" <?= $sort === 'expensive' ? 'selected' : '' ?>>Termahal</option>
-    </select>
-    <button class="btn" type="submit">Terapkan</button>
-    <a class="filter-reset" href="<?= e(url('products.php')) ?>">Atur ulang</a>
-</form>
+<div class="catalog">
+    <details class="filter-box"<?= $filtered ? ' open' : '' ?>>
+        <summary>Filter &amp; urutkan</summary>
+        <form method="get" class="filters">
+            <label>Cari <input type="search" name="q" value="<?= e($search) ?>" placeholder="Nama produk…"></label>
+            <label>Jenis hewan
+                <select name="species">
+                    <option value="">Semua hewan</option>
+                    <?php foreach (SPECIES as $key => $label): ?>
+                        <option value="<?= e($key) ?>" <?= $species === $key ? 'selected' : '' ?>><?= e(species_name($key)) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>Kategori
+                <select name="cat">
+                    <option value="0">Semua kategori</option>
+                    <?php foreach ($categories as $c): ?>
+                        <option value="<?= (int) $c['id'] ?>" <?= $cat === (int) $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <?php if ($pets): ?>
+                <label>Untuk hewanku
+                    <select name="pet">
+                        <option value="0">Tidak dipilih</option>
+                        <?php foreach ($pets as $pp): ?>
+                            <option value="<?= (int) $pp['id'] ?>" <?= $pet && (int) $pet['id'] === (int) $pp['id'] ? 'selected' : '' ?>>
+                                <?= e($pp['name']) ?> (<?= e($pp['species']) ?>, <?= e($pp['life_stage']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endif; ?>
+            <label>Urutkan
+                <select name="sort">
+                    <option value="new" <?= $sort === 'new' ? 'selected' : '' ?>>Terbaru</option>
+                    <option value="cheap" <?= $sort === 'cheap' ? 'selected' : '' ?>>Termurah</option>
+                    <option value="expensive" <?= $sort === 'expensive' ? 'selected' : '' ?>>Termahal</option>
+                </select>
+            </label>
+            <button class="btn" type="submit">Terapkan</button>
+            <a class="filter-reset" href="<?= e(url('products.php')) ?>">Atur ulang</a>
+        </form>
+    </details>
 
-<?php if ($pet): ?>
-    <div class="alert alert-ok">Menampilkan produk yang cocok untuk <strong><?= e($pet['name']) ?></strong>
-        (<?= e($pet['species']) ?> <?= e($pet['life_stage']) ?>). Filter jenis hewan diabaikan.</div>
-<?php endif; ?>
-
-<?php if (!$products): ?>
-    <p class="empty">Tidak ada produk yang cocok dengan filtermu. <a href="<?= e(url('products.php')) ?>">Lihat semua produk</a></p>
-<?php else: ?>
-    <p class="muted"><?= count($products) ?> produk ditemukan</p>
-    <div class="grid"><?php foreach ($products as $p) echo product_card($p); ?></div>
-<?php endif; ?>
+    <div>
+        <?php if ($pet): ?>
+            <div class="alert alert-ok">Menampilkan produk yang cocok untuk <strong><?= e($pet['name']) ?></strong>
+                (<?= e($pet['species']) ?> <?= e($pet['life_stage']) ?>). Filter jenis hewan diabaikan.</div>
+        <?php endif; ?>
+        <?php if (!$products): ?>
+            <p class="empty">Tidak ada produk yang cocok dengan filtermu. <a href="<?= e(url('products.php')) ?>">Lihat semua produk</a></p>
+        <?php else: ?>
+            <div class="grid"><?php foreach ($products as $p) echo product_card($p); ?></div>
+        <?php endif; ?>
+    </div>
+</div>
 <?php require __DIR__ . '/../inc/footer.php'; ?>

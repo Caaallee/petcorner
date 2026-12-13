@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $title = $p['name'];
 $reviews = q('SELECT r.*, u.name FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.product_id = ? ORDER BY r.id DESC', [$p['id']])->fetchAll();
 $avg = $reviews ? array_sum(array_column($reviews, 'rating')) / count($reviews) : 0;
-$forLabel = $p['species'] === 'semua' ? 'Semua hewan' : (SPECIES[$p['species']] ?? $p['species']);
+$forLabel = $p['species'] === 'semua' ? 'Semua hewan' : species_name($p['species']);
 $stageLabel = $p['life_stage'] === 'semua' ? 'Semua usia' : (STAGES[$p['life_stage']] ?? $p['life_stage']);
 
 // Produk lain dalam kategori yang sama
@@ -56,7 +56,8 @@ require __DIR__ . '/../inc/header.php';
 <div class="breadcrumb">
     <a href="<?= e(url()) ?>">Beranda</a> /
     <a href="<?= e(url('products.php')) ?>">Produk</a> /
-    <a href="<?= e(url('products.php?cat=' . $p['category_id'])) ?>"><?= e($p['category_name']) ?></a>
+    <a href="<?= e(url('products.php?cat=' . $p['category_id'])) ?>"><?= e($p['category_name']) ?></a> /
+    <span><?= e($p['name']) ?></span>
 </div>
 <div class="detail">
     <div class="thumb big"><?= product_image($p) ?></div>
@@ -67,26 +68,30 @@ require __DIR__ . '/../inc/header.php';
         <p class="price big-price"><?= e(rupiah($p['price'])) ?></p>
 
         <?php if ((int) $p['stock'] < 1): ?>
-            <p class="out">Stok habis</p>
+            <p class="avail out">Stok habis</p>
         <?php else: ?>
-            <p class="<?= (int) $p['stock'] <= LOW_STOCK ? 'low' : 'in-stock' ?>">
+            <p class="avail <?= (int) $p['stock'] <= LOW_STOCK ? 'low' : 'in-stock' ?>">
                 <?= (int) $p['stock'] <= LOW_STOCK ? 'Stok menipis, sisa ' . (int) $p['stock'] : 'Stok tersedia: ' . (int) $p['stock'] ?>
             </p>
-            <form method="post" action="<?= e(url('cart.php')) ?>" class="qty-form">
+            <form method="post" action="<?= e(url('cart.php')) ?>" class="qty-form buy-box">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="add">
                 <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
                 <input type="number" name="qty" value="1" min="1" max="<?= (int) $p['stock'] ?>" aria-label="Jumlah">
-                <button class="btn btn-accent" type="submit">+ Tambah ke keranjang</button>
+                <button class="btn btn-accent" type="submit"><?= icon('cart') ?> Tambah ke keranjang</button>
             </form>
         <?php endif; ?>
-        <p class="hint">Gratis ongkir untuk belanja mulai <?= e(rupiah(FREE_SHIPPING_MIN)) ?>.</p>
+        <ul class="assurance">
+            <li><?= icon('truck') ?> Gratis ongkir untuk belanja mulai <?= e(rupiah(FREE_SHIPPING_MIN)) ?></li>
+            <li><?= icon('box') ?> Dikirim lewat <?= e(implode(', ', COURIERS)) ?></li>
+        </ul>
 
         <h2>Deskripsi</h2>
         <p><?= nl2br(e($p['description'])) ?></p>
 
         <h2>Informasi produk</h2>
         <dl class="specs">
+            <div><dt>Kategori</dt><dd><?= e($p['category_name']) ?></dd></div>
             <div><dt>Untuk hewan</dt><dd><?= e($forLabel) ?></dd></div>
             <div><dt>Tahap usia</dt><dd><?= e($stageLabel) ?></dd></div>
             <?php if ($p['consume_days']): ?><div><dt>Perkiraan habis</dt><dd>± <?= (int) $p['consume_days'] ?> hari</dd></div><?php endif; ?>

@@ -24,6 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_SESSION['cart'][$pid]);
         flash('Item dihapus dari keranjang.');
     }
+    $back = (string) ($_POST['back'] ?? '');
+    if (preg_match('/\A(index|products|product|account)\.php(\?[A-Za-z0-9_=&%+.\-]*)?\z/', $back)) {
+        redirect($back);
+    }
     redirect('cart.php');
 }
 

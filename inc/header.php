@@ -18,7 +18,7 @@ $active = fn(string ...$names): string => in_array($page, $names, true) ? ' clas
     <meta name="theme-color" content="#5f7a61">
     <title><?= e($title) ?> | <?= e(APP_NAME) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/logo.svg')) ?>">
-    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=9">
+    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=10">
     <script>document.documentElement.className = 'js';</script>
     <script src="<?= e(url('assets/app.js')) ?>" defer></script>
 </head>
@@ -30,7 +30,7 @@ $active = fn(string ...$names): string => in_array($page, $names, true) ? ' clas
             <span><span class="wordmark">Pet<b>Corner</b></span><small><?= e(APP_SLOGAN) ?></small></span>
         </a>
         <form class="header-search" action="<?= e(url('products.php')) ?>" method="get" role="search">
-            <input type="search" name="q" placeholder="Cari makanan, mainan, aksesori…" aria-label="Cari di toko">
+            <input type="search" name="q" value="<?= e($page === 'products' ? ($_GET['q'] ?? '') : '') ?>" placeholder="Cari makanan, mainan, aksesori…" aria-label="Cari di toko">
             <button type="submit" aria-label="Cari"><?= icon('search') ?></button>
         </form>
         <div class="header-actions">

@@ -88,5 +88,15 @@ Struktur database tidak diubah.
 | `public/index.php` | Banner, keunggulan, kategori, produk terlaris/unggulan, promo gratis ongkir |
 | `public/assets/style.css` | Palet sage, putih, cream, charcoal |
 
+## Redesign 2: katalog dan detail produk
+| File | Perubahan |
+|---|---|
+| `inc/bootstrap.php` | Kartu produk punya tombol "Keranjang" |
+| `public/cart.php` | Setelah menambah dari kartu, tetap di halaman asal (tujuan dibatasi ke halaman toko) |
+| `public/products.php` | Judul sesuai filter, panel filter di samping (dilipat di HP) |
+| `public/product.php` | Kotak beli, status stok, info pengiriman |
+| `public/assets/products/*.svg` | Ilustrasi sementara dengan latar dan cahaya seragam |
+| `public/assets/style.css`, `app.js` | Tampilan pendukung |
+
 ## Sebelum dipublikasikan
 Ikuti bagian **Publikasi online** di `README.md`.

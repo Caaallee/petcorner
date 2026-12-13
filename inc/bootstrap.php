@@ -317,14 +317,30 @@ function product_card(array $p): string
     $label = $stock < 1
         ? '<em class="stock-label sold">Stok habis</em>'
         : ($stock <= LOW_STOCK ? '<em class="stock-label">Sisa ' . $stock . '</em>' : '');
-    $for = $p['species'] === 'semua' ? 'Semua hewan' : (SPECIES[$p['species']] ?? $p['species']);
-    return '<a class="card product' . ($stock < 1 ? ' is-sold' : '') . '" href="' . e(url('product.php?id=' . $p['id'])) . '">'
+    $for = $p['species'] === 'semua' ? 'Semua hewan' : species_name($p['species']);
+    $link = e(url('product.php?id=' . $p['id']));
+    $button = $stock < 1
+        ? '<button class="btn-cart" type="button" disabled>Stok habis</button>'
+        : '<form method="post" action="' . e(url('cart.php')) . '" class="card-cart">' . csrf_field()
+            . '<input type="hidden" name="action" value="add">'
+            . '<input type="hidden" name="product_id" value="' . (int) $p['id'] . '">'
+            . '<input type="hidden" name="back" value="' . e(current_page()) . '">'
+            . '<button class="btn-cart" type="submit" aria-label="' . e('Tambah ' . $p['name'] . ' ke keranjang') . '">' . icon('cart') . ' Keranjang</button></form>';
+    return '<article class="card product' . ($stock < 1 ? ' is-sold' : '') . '">'
+        . '<a class="card-link" href="' . $link . '">'
         . '<div class="thumb">' . product_image($p) . $label . '</div>'
         . '<div class="card-body"><small class="card-category">' . e(category_name((int) $p['category_id'])) . '</small>'
         . '<h3>' . e($p['name']) . '</h3>'
         . '<p class="card-desc">' . e($p['description']) . '</p>'
         . '<div class="card-foot"><span class="price">' . e(rupiah($p['price'])) . '</span><small class="muted">' . e($for) . '</small></div>'
-        . '</div></a>';
+        . '</div></a>' . $button . '</article>';
+}
+
+/** Halaman yang sedang dibuka (beserta filternya), agar bisa kembali setelah menambah ke keranjang. */
+function current_page(): string
+{
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    return basename($_SERVER['SCRIPT_NAME']) . ($query !== '' ? '?' . $query : '');
 }
 
 /** Menu tab di halaman admin. $current: 'index', 'products', atau 'orders'. */
