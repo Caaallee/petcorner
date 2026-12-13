@@ -18,7 +18,7 @@ $active = fn(string ...$names): string => in_array($page, $names, true) ? ' clas
     <meta name="theme-color" content="#5f7a61">
     <title><?= e($title) ?> | <?= e(APP_NAME) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/logo.svg')) ?>">
-    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=10">
+    <link rel="stylesheet" href="<?= e(url('assets/style.css')) ?>?v=11">
     <script>document.documentElement.className = 'js';</script>
     <script src="<?= e(url('assets/app.js')) ?>" defer></script>
 </head>
@@ -53,9 +53,10 @@ $active = fn(string ...$names): string => in_array($page, $names, true) ? ' clas
                 <?php if ($user['role'] === 'admin'): ?>
                     <a href="<?= e(url('admin/index.php')) ?>"<?= $active('admin') ?>>Admin</a>
                 <?php endif; ?>
-                <form method="post" action="<?= e(url('logout.php')) ?>" class="inline nav-end">
+                <a class="nav-end<?= $page === 'profile' ? ' active' : '' ?>" href="<?= e(url('profile.php')) ?>">Halo, <?= e(explode(' ', $user['name'])[0]) ?></a>
+                <form method="post" action="<?= e(url('logout.php')) ?>" class="inline">
                     <?= csrf_field() ?>
-                    <button class="linkbtn" type="submit">Keluar (<?= e(explode(' ', $user['name'])[0]) ?>)</button>
+                    <button class="linkbtn" type="submit">Keluar</button>
                 </form>
             <?php else: ?>
                 <a class="nav-end<?= $page === 'login' ? ' active' : '' ?>" href="<?= e(url('login.php')) ?>">Masuk</a>

@@ -27,13 +27,14 @@ require __DIR__ . '/../inc/header.php';
     <div class="auth-side">
         <img src="<?= e(url('assets/hero.svg')) ?>" alt="" width="520" height="420">
         <h2>Senang bertemu lagi!</h2>
-        <ul>
-            <li>Pantau status pesananmu</li>
-            <li>Lihat pengingat beli ulang</li>
-            <li>Rekomendasi sesuai hewanmu</li>
+        <ul class="auth-points">
+            <li><?= icon('box') ?> Pantau status pesananmu</li>
+            <li><?= icon('bell') ?> Lihat pengingat beli ulang</li>
+            <li><?= icon('heart') ?> Rekomendasi sesuai hewanmu</li>
         </ul>
     </div>
     <form method="post" class="panel form">
+        <img class="auth-logo" src="<?= e(url('assets/logo.svg')) ?>" alt="" width="48" height="48">
         <h1>Masuk</h1>
         <p class="muted">Selamat datang kembali.</p>
         <?= csrf_field() ?>

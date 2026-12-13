@@ -41,13 +41,14 @@ require __DIR__ . '/../inc/header.php';
     <div class="auth-side">
         <img src="<?= e(url('assets/hero.svg')) ?>" alt="" width="520" height="420">
         <h2>Gabung dengan PetCorner</h2>
-        <ul>
-            <li>Simpan data hewan peliharaan</li>
-            <li>Dapat rekomendasi produk yang cocok</li>
-            <li>Belanja dan lacak pesanan</li>
+        <ul class="auth-points">
+            <li><?= icon('heart') ?> Simpan data hewan peliharaan</li>
+            <li><?= icon('box') ?> Belanja dan lacak pesanan</li>
+            <li><?= icon('bell') ?> Dapat pengingat beli ulang</li>
         </ul>
     </div>
     <form method="post" class="panel form">
+        <img class="auth-logo" src="<?= e(url('assets/logo.svg')) ?>" alt="" width="48" height="48">
         <h1>Buat akun</h1>
         <p class="muted">Gratis, cukup nama, email, dan kata sandi.</p>
         <?= csrf_field() ?>

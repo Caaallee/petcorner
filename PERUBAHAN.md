@@ -98,5 +98,17 @@ Struktur database tidak diubah.
 | `public/assets/products/*.svg` | Ilustrasi sementara dengan latar dan cahaya seragam |
 | `public/assets/style.css`, `app.js` | Tampilan pendukung |
 
+## Redesign 3: halaman pembeli
+| File | Perubahan |
+|---|---|
+| `public/profile.php` (baru) | Ubah nama dan ganti kata sandi (wajib sandi lama, dibatasi 5 percobaan). Database tidak berubah |
+| `public/login.php`, `public/register.php` | Logo, poin keunggulan, tombol lihat kata sandi |
+| `public/account.php` | Menu akun, ikon hewan |
+| `public/orders.php` | Tab status pesanan, tautan tulis ulasan |
+| `public/product.php` | Ringkasan bintang, kartu ulasan, ulasan lama bisa diubah |
+| `inc/header.php`, `inc/bootstrap.php`, `style.css`, `app.js` | Pendukung tampilan |
+
+Catatan: setelah ganti kata sandi, perangkat lain yang sudah login belum otomatis keluar.
+
 ## Sebelum dipublikasikan
 Ikuti bagian **Publikasi online** di `README.md`.

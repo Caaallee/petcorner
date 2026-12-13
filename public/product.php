@@ -99,29 +99,58 @@ require __DIR__ . '/../inc/header.php';
     </div>
 </div>
 
-<section>
+<?php
+$mine = null; // ulasan milik pengguna ini, agar formulir terisi saat ingin mengubah
+foreach ($reviews as $r) {
+    if ($user && (int) $r['user_id'] === (int) $user['id']) {
+        $mine = $r;
+    }
+}
+$perStar = array_count_values(array_map(fn($r) => (int) $r['rating'], $reviews));
+?>
+<section id="ulasan">
     <h2>Ulasan pembeli</h2>
-    <?php if ($canReview): ?>
-        <form method="post" class="panel form wide">
-            <?= csrf_field() ?>
-            <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
-            <label>Rating
-                <select name="rating">
-                    <?php for ($i = 5; $i >= 1; $i--): ?><option value="<?= $i ?>"><?= str_repeat('★', $i) ?> (<?= $i ?>)</option><?php endfor; ?>
-                </select>
-            </label>
-            <label>Komentar <textarea name="comment" rows="3" maxlength="500" required></textarea></label>
-            <button class="btn" type="submit">Kirim ulasan</button>
-        </form>
-    <?php endif; ?>
-    <?php foreach ($reviews as $r): ?>
-        <div class="panel">
-            <strong><?= e($r['name']) ?></strong> <span class="stars"><?= stars((float) $r['rating']) ?></span>
-            <small class="muted"><?= e(waktu($r['created_at'], 'd-m-Y')) ?></small>
-            <p><?= nl2br(e($r['comment'])) ?></p>
+    <div class="review-layout">
+        <aside class="panel review-score">
+            <?php if ($reviews): ?>
+                <strong><?= number_format($avg, 1) ?></strong>
+                <span class="stars"><?= stars($avg) ?></span>
+                <small class="muted"><?= count($reviews) ?> ulasan</small>
+                <?php for ($i = 5; $i >= 1; $i--): ?>
+                    <div class="star-row"><span><?= $i ?>★</span><div class="bar"><i style="width:<?= (int) round(($perStar[$i] ?? 0) / count($reviews) * 100) ?>%"></i></div><span><?= (int) ($perStar[$i] ?? 0) ?></span></div>
+                <?php endfor; ?>
+            <?php else: ?>
+                <p class="muted">Belum ada ulasan untuk produk ini.</p>
+            <?php endif; ?>
+        </aside>
+        <div>
+            <?php if ($canReview): ?>
+                <form method="post" class="panel form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                    <h3><?= $mine ? 'Ubah ulasanmu' : 'Tulis ulasan' ?></h3>
+                    <label>Rating
+                        <select name="rating">
+                            <?php for ($i = 5; $i >= 1; $i--): ?><option value="<?= $i ?>" <?= $mine && (int) $mine['rating'] === $i ? 'selected' : '' ?>><?= str_repeat('★', $i) ?> (<?= $i ?>)</option><?php endfor; ?>
+                        </select>
+                    </label>
+                    <label>Komentar <textarea name="comment" rows="3" maxlength="500" required><?= e($mine['comment'] ?? '') ?></textarea></label>
+                    <button class="btn" type="submit">Kirim ulasan</button>
+                </form>
+            <?php endif; ?>
+            <?php foreach ($reviews as $r): ?>
+                <article class="panel review">
+                    <span class="avatar" aria-hidden="true"><?= e(initial($r['name'])) ?></span>
+                    <div>
+                        <strong><?= e($r['name']) ?></strong> <small class="muted"><?= e(waktu($r['created_at'], 'd-m-Y')) ?></small><br>
+                        <span class="stars"><?= stars((float) $r['rating']) ?></span>
+                        <p><?= nl2br(e($r['comment'])) ?></p>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+            <?php if (!$canReview): ?><p class="muted">Ulasan bisa ditulis setelah kamu membeli produk ini.</p><?php endif; ?>
         </div>
-    <?php endforeach; ?>
-    <?php if (!$reviews && !$canReview): ?><p class="muted">Ulasan bisa ditulis setelah kamu membeli produk ini.</p><?php endif; ?>
+    </div>
 </section>
 <?php if ($related): ?>
     <section>

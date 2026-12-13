@@ -30,6 +30,7 @@ $pets = q('SELECT * FROM pets WHERE user_id = ? ORDER BY id', [$user['id']])->fe
 $reminders = reorder_reminders((int) $user['id']);
 require __DIR__ . '/../inc/header.php';
 ?>
+<?= account_nav('account') ?>
 <div class="page-head">
     <h1>Hewanku</h1>
     <p class="muted">Simpan data hewan peliharaanmu untuk mendapat rekomendasi produk yang cocok.</p>
@@ -37,7 +38,7 @@ require __DIR__ . '/../inc/header.php';
 
 <?php if ($reminders): ?>
     <section>
-        <h2 id="pengingat">⏰ Pengingat beli ulang</h2>
+        <h2 id="pengingat">Pengingat beli ulang</h2>
         <?php foreach ($reminders as $r): ?>
             <div class="row-card">
                 <div class="mini"><?= product_image($r) ?></div>
@@ -61,11 +62,10 @@ require __DIR__ . '/../inc/header.php';
             <div class="panel">
                 <div class="order-head">
                     <div class="pet-head">
-                        <?php [$emoji, $jenis] = explode(' ', SPECIES[$pet['species']], 2); ?>
-                        <span class="pet-avatar" aria-hidden="true"><?= e($emoji) ?></span>
+                        <span class="pet-avatar"><?= icon($pet['species']) ?></span>
                         <div>
                             <h3><?= e($pet['name']) ?></h3>
-                            <span class="tag"><?= e($jenis) ?></span><span class="tag"><?= e(STAGES[$pet['life_stage']]) ?></span>
+                            <span class="tag"><?= e(species_name($pet['species'])) ?></span><span class="tag"><?= e(STAGES[$pet['life_stage']]) ?></span>
                         </div>
                     </div>
                     <form method="post">
@@ -90,7 +90,7 @@ require __DIR__ . '/../inc/header.php';
             <h3>Tambah hewan</h3>
             <label>Nama <input type="text" name="name" maxlength="40" required></label>
             <label>Jenis
-                <select name="species"><?php foreach (SPECIES as $k => $l): ?><option value="<?= e($k) ?>"><?= e($l) ?></option><?php endforeach; ?></select>
+                <select name="species"><?php foreach (SPECIES as $k => $l): ?><option value="<?= e($k) ?>"><?= e(species_name($k)) ?></option><?php endforeach; ?></select>
             </label>
             <label>Usia
                 <select name="life_stage"><?php foreach (STAGES as $k => $l): ?><option value="<?= e($k) ?>" <?= $k === 'dewasa' ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select>

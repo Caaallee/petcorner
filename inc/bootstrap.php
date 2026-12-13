@@ -343,6 +343,23 @@ function current_page(): string
     return basename($_SERVER['SCRIPT_NAME']) . ($query !== '' ? '?' . $query : '');
 }
 
+/** Menu tab di halaman akun pembeli. $current: 'profile', 'account', atau 'orders'. */
+function account_nav(string $current): string
+{
+    $html = '<nav class="admin-nav account-nav" aria-label="Menu akun">';
+    foreach (['profile' => 'Profil', 'account' => 'Hewanku', 'orders' => 'Pesanan'] as $page => $label) {
+        $active = $page === $current ? ' class="active" aria-current="page"' : '';
+        $html .= '<a href="' . e(url($page . '.php')) . '"' . $active . '>' . $label . '</a>';
+    }
+    return $html . '</nav>';
+}
+
+/** Huruf pertama nama, untuk lingkaran avatar. */
+function initial(string $name): string
+{
+    return mb_strtoupper(mb_substr(trim($name), 0, 1));
+}
+
 /** Menu tab di halaman admin. $current: 'index', 'products', atau 'orders'. */
 function admin_nav(string $current): string
 {

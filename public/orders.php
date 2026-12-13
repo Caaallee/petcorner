@@ -13,21 +13,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $title = 'Pesanan';
-$orders = q('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC', [$user['id']])->fetchAll();
+// Tab saringan: hanya nilai dalam daftar ini yang dipakai
+$tabs = [
+    'semua' => ['Semua', ['pending', 'paid', 'packed', 'shipped', 'done', 'cancelled']],
+    'bayar' => ['Belum dibayar', ['pending']],
+    'proses' => ['Diproses', ['paid', 'packed']],
+    'dikirim' => ['Dikirim', ['shipped']],
+    'selesai' => ['Selesai', ['done']],
+    'batal' => ['Dibatalkan', ['cancelled']],
+];
+$tab = (string) ($_GET['tab'] ?? 'semua');
+if (!isset($tabs[$tab])) {
+    $tab = 'semua';
+}
+$all = q('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC', [$user['id']])->fetchAll();
+$inTab = fn(string $key): array => array_values(array_filter($all, fn($o) => in_array($o['status'], $tabs[$key][1], true)));
+$orders = $inTab($tab);
 require __DIR__ . '/../inc/header.php';
 ?>
+<?= account_nav('orders') ?>
 <div class="page-head">
     <h1>Pesanan saya</h1>
     <p class="muted">Lihat status, nomor resi, dan rincian belanjamu.</p>
 </div>
 
+<div class="chips status-tabs">
+    <?php foreach ($tabs as $key => [$label]): ?>
+        <a class="chip<?= $tab === $key ? ' active' : '' ?>" href="<?= e(url('orders.php?tab=' . $key)) ?>"><?= e($label) ?> <span class="count"><?= count($inTab($key)) ?></span></a>
+    <?php endforeach; ?>
+</div>
+
 <?php if (!$orders): ?>
-    <p class="empty">Belum ada pesanan. <a href="<?= e(url('products.php')) ?>">Mulai belanja</a></p>
+    <p class="empty"><?= $all ? 'Tidak ada pesanan di bagian ini.' : 'Belum ada pesanan.' ?> <a href="<?= e(url('products.php')) ?>">Mulai belanja</a></p>
 <?php endif; ?>
 
 <?php foreach ($orders as $o):
     // Gambar diambil dari tabel produk; nama dan harga tetap dari salinan saat checkout.
-    $items = q('SELECT oi.*, p.color, p.icon FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?', [$o['id']])->fetchAll();
+    $items = q('SELECT oi.*, p.color, p.icon, p.is_active FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?', [$o['id']])->fetchAll();
     $steps = array_keys(ORDER_FLOW);
     $pos = array_search($o['status'], $steps, true); ?>
     <div class="panel order">
@@ -55,6 +77,9 @@ require __DIR__ . '/../inc/header.php';
                 <div class="grow">
                     <a href="<?= e(url('product.php?id=' . $it['product_id'])) ?>"><?= e($it['name']) ?></a><br>
                     <small class="muted"><?= (int) $it['qty'] ?> × <?= e(rupiah($it['price'])) ?></small>
+                    <?php if ($o['status'] === 'done' && $it['is_active']): ?>
+                        <br><a class="review-link" href="<?= e(url('product.php?id=' . $it['product_id'] . '#ulasan')) ?>">★ Tulis ulasan</a>
+                    <?php endif; ?>
                 </div>
                 <strong><?= e(rupiah($it['price'] * $it['qty'])) ?></strong>
             </div>
