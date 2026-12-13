@@ -37,7 +37,7 @@ require __DIR__ . '/../inc/header.php';
 
 <?php if ($reminders): ?>
     <section>
-        <h2>⏰ Pengingat beli ulang</h2>
+        <h2 id="pengingat">⏰ Pengingat beli ulang</h2>
         <?php foreach ($reminders as $r): ?>
             <div class="row-card">
                 <div class="mini"><?= product_image($r) ?></div>

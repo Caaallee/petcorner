@@ -37,10 +37,10 @@ require __DIR__ . '/../inc/header.php';
 </section>
 
 <ul class="perks">
-    <li><?= icon('truck') ?><span><strong>Gratis ongkir</strong>Belanja mulai <?= e(rupiah(FREE_SHIPPING_MIN)) ?></span></li>
-    <li><?= icon('heart') ?><span><strong>Sesuai hewanmu</strong>Rekomendasi jenis dan usia</span></li>
-    <li><?= icon('bell') ?><span><strong>Pengingat stok</strong>Tahu kapan beli lagi</span></li>
-    <li><?= icon('box') ?><span><strong>Lacak pesanan</strong>Status dan nomor resi</span></li>
+    <li><a href="<?= e(url('products.php')) ?>"><?= icon('truck') ?><span><strong>Gratis ongkir</strong>Belanja mulai <?= e(rupiah(FREE_SHIPPING_MIN)) ?></span></a></li>
+    <li><a href="<?= e(url('account.php')) ?>"><?= icon('heart') ?><span><strong>Sesuai hewanmu</strong>Rekomendasi jenis dan usia</span></a></li>
+    <li><a href="<?= e(url('account.php#pengingat')) ?>"><?= icon('bell') ?><span><strong>Pengingat stok</strong>Tahu kapan beli lagi</span></a></li>
+    <li><a href="<?= e(url('orders.php')) ?>"><?= icon('box') ?><span><strong>Lacak pesanan</strong>Status dan nomor resi</span></a></li>
 </ul>
 
 <?php foreach ($reminders as $r): ?>

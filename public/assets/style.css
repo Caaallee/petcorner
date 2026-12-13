@@ -105,8 +105,10 @@ form.inline { display: inline; margin: 0; }
 .eyebrow { display: inline-block; color: var(--primary-dark); font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 
 /* ---------- Bagian beranda ---------- */
-.perks { list-style: none; margin: 0; padding: 18px 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
-.perks li { display: flex; align-items: center; gap: 12px; font-size: .82rem; color: var(--muted); line-height: 1.4; }
+.perks { list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.perks a { display: flex; height: 100%; padding: 10px 12px; border-radius: 10px; color: var(--muted); align-items: center; gap: 12px; font-size: .82rem; line-height: 1.4; }
+.perks a:hover, .perks a:focus-visible { background: var(--primary-soft); text-decoration: none; }
+.perks strong::after { content: " →"; color: var(--primary); }
 .perks .icon { width: 30px; height: 30px; color: var(--primary); }
 .perks strong { display: block; color: var(--text); font-size: .92rem; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -381,8 +383,8 @@ td.actions { white-space: nowrap; }
     .topbar { position: static; }  /* agar header tidak menutupi layar HP */
     .brand small { font-size: .62rem; }
     .cart-link .label { display: none; }
-    .perks { padding: 14px; gap: 14px 10px; }
-    .perks li { gap: 8px; font-size: .74rem; }
+    .perks { padding: 6px; gap: 4px; }
+    .perks a { gap: 8px; padding: 8px 6px; font-size: .74rem; }
     .perks .icon { width: 22px; height: 22px; }
     .perks strong { font-size: .82rem; }
     .category { flex-direction: column; text-align: center; padding: 14px 8px; gap: 8px; }
