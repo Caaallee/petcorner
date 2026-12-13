@@ -38,6 +38,20 @@ Akun pembeli sudah punya dua hewan (kucing Mochi dan anjing Bruno) dan satu pesa
 
 Akun demo tidak ditampilkan di halaman login. Untuk menampilkannya saat uji di komputer sendiri, ubah `SHOW_DEMO_ACCOUNTS` menjadi `true` di `inc/bootstrap.php`.
 
+## Identitas merek
+
+| Unsur | Isi |
+|---|---|
+| Nama | PetCorner |
+| Slogan | **Teman Setia Anabulmu** |
+| Logo | Anabul mengintip dari sebuah sudut (*corner*), `public/assets/logo.svg` |
+| Warna | Sage `#5F7A61` (identitas), sage gelap `#46604A` (tombol), putih, cream `#F6F1E7`, charcoal `#262B29`, terracotta `#B45A36` (hanya promo dan angka keranjang) |
+| Huruf | Plus Jakarta Sans, disimpan di proyek (lisensi SIL OFL) |
+| Ikon | Ikon garis satu gaya (`inc/icons.php`) |
+| Gaya | Ramah, bersih, tidak ramai |
+
+Gambar produk saat ini adalah **ilustrasi sementara**. Daftar foto yang perlu diganti ada di `public/assets/products/CARA-GANTI-FOTO.txt`.
+
 ## Fitur
 
 **Pembeli**
@@ -49,9 +63,12 @@ Akun demo tidak ditampilkan di halaman login. Untuk menampilkannya saat uji di k
 - Checkout dengan alamat, pilihan kota, dan kurir; ongkir per kota; **gratis ongkir** mulai Rp 250.000
 - Pembayaran simulasi, lalu pelacakan status: Dibayar, Dikemas, Dikirim (dengan nomor resi), Selesai
 - Ulasan dan rating (hanya untuk pembeli yang pesanannya sudah dibayar)
+- **Profil**: ubah nama dan ganti kata sandi
+- Tombol tambah ke keranjang langsung dari kartu produk
 
 **Admin**
-- Dashboard: pendapatan, pesanan yang perlu dikemas, peringatan **stok menipis**, produk terlaris
+- Dashboard dengan menu samping: pendapatan, grafik penjualan 7 hari, peringatan **stok menipis**, produk terlaris
+- Daftar pelanggan (hanya lihat, tanpa kata sandi) dan pencarian produk
 - CRUD produk (termasuk jenis hewan, usia, lama habis, stok)
 - Kelola pesanan: majukan status, wajib isi nomor resi saat dikirim, batalkan pesanan (stok dikembalikan otomatis)
 
@@ -63,15 +80,17 @@ petcorner/
 ├── inc/                    Logika aplikasi (di luar folder publik)
 │   ├── bootstrap.php       Koneksi DB, session, helper, keranjang, rekomendasi, pengingat
 │   ├── seed.php            Data contoh
+│   ├── icons.php           Ikon
 │   └── header.php / footer.php
 ├── public/                 Folder yang diakses browser
 │   ├── index.php, products.php, product.php
 │   ├── cart.php, checkout.php, pay.php, orders.php, account.php
-│   ├── login.php, register.php, logout.php
+│   ├── login.php, register.php, logout.php, profile.php
 │   ├── admin/              Halaman admin
 │   └── assets/
 │       ├── style.css       Seluruh tampilan (warna di bagian :root)
-│       ├── app.js          Tombol menu di HP
+│       ├── app.js          Menu HP, tombol − / +, lihat kata sandi
+│       ├── fonts/          Huruf Plus Jakarta Sans
 │       ├── logo.svg, hero.svg
 │       └── products/       Gambar produk (lihat CARA-GANTI-FOTO.txt)
 └── storage/app.sqlite      Dibuat otomatis

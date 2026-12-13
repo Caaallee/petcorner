@@ -127,5 +127,11 @@ Catatan: setelah ganti kata sandi, perangkat lain yang sudah login belum otomati
 | `public/admin/orders.php`, `product_form.php` | Tata letak baru |
 | `inc/bootstrap.php`, `header.php`, `footer.php`, `icons.php`, `style.css` | Menu samping admin |
 
+## Redesign 6: pemeriksaan akhir
+| File | Perubahan |
+|---|---|
+| `public/assets/style.css` | Tombol beli dan header rapi di HP sangat kecil (320 px); tabel admin menjadi kartu sampai lebar 900 px |
+| `inc/header.php` | Versi CSS dinaikkan |
+
 ## Sebelum dipublikasikan
 Ikuti bagian **Publikasi online** di `README.md`.
