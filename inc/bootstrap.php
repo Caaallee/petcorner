@@ -187,6 +187,14 @@ function require_admin(): array
     return $user;
 }
 
+/** Halaman setelah masuk: kembali ke checkout bila tadi diminta login dari sana. */
+function after_login_page(): string
+{
+    $back = ($_SESSION['after_login'] ?? '') === 'checkout.php' && !empty($_SESSION['cart']);
+    unset($_SESSION['after_login']);
+    return $back ? 'checkout.php' : '';
+}
+
 /* ---------- Pembatas percobaan login ---------- */
 
 /**

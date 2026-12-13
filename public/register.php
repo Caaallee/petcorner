@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) db()->lastInsertId();
         flash('Akun berhasil dibuat. Yuk tambahkan hewan peliharaanmu di menu Hewanku.');
-        redirect('');
+        redirect(after_login_page());
     }
 }
 

@@ -11,7 +11,12 @@ if ($order['status'] !== 'pending') {
     redirect('orders.php');
 }
 
-$methods = ['QRIS', 'GoPay', 'OVO', 'DANA', 'Transfer Bank BCA', 'Transfer Bank Mandiri'];
+$groups = [
+    'QRIS' => ['QRIS'],
+    'Dompet digital' => ['GoPay', 'OVO', 'DANA'],
+    'Transfer bank' => ['Transfer Bank BCA', 'Transfer Bank Mandiri'],
+];
+$methods = array_merge(...array_values($groups));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -45,16 +50,22 @@ $items = q('SELECT * FROM order_items WHERE order_id = ?', [$order['id']])->fetc
 require __DIR__ . '/../inc/header.php';
 ?>
 <?= checkout_steps(3) ?>
-<h1>Pembayaran</h1>
+<div class="page-head"><h1>Pembayaran</h1><p class="muted">Pesanan <?= e($order['code']) ?> sudah dibuat dan menunggu pembayaran.</p></div>
 <div class="two-col">
     <form method="post" class="panel">
         <?= csrf_field() ?>
+        <div class="pay-total"><span>Total yang harus dibayar</span><strong><?= e(rupiah($order['total'])) ?></strong></div>
         <h3>Pilih metode pembayaran</h3>
-        <?php foreach ($methods as $i => $m): ?>
-            <label class="license">
-                <input type="radio" name="method" value="<?= e($m) ?>" <?= $i === 0 ? 'checked' : '' ?>>
-                <span><?= e($m) ?></span>
-            </label>
+        <?php foreach ($groups as $group => $list): ?>
+            <p class="choice-group"><?= e($group) ?></p>
+            <div class="choices">
+                <?php foreach ($list as $m): ?>
+                    <label class="license">
+                        <input type="radio" name="method" value="<?= e($m) ?>" <?= $m === $methods[0] ? 'checked' : '' ?>>
+                        <span><?= e($m) ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
         <?php endforeach; ?>
         <button class="btn btn-accent block" type="submit">Simulasikan pembayaran berhasil</button>
         <p class="hint">Ini simulasi. Tidak ada uang sungguhan yang diproses.</p>
@@ -62,7 +73,7 @@ require __DIR__ . '/../inc/header.php';
                 onclick="return confirm('Batalkan pesanan ini?')">Batalkan pesanan</button>
     </form>
     <aside class="panel summary">
-        <h3>Pesanan <?= e($order['code']) ?></h3>
+        <h3>Rincian pesanan</h3>
         <?php foreach ($items as $it): ?>
             <div class="sum"><span><?= e($it['name']) ?> × <?= (int) $it['qty'] ?></span><span><?= e(rupiah($it['price'] * $it['qty'])) ?></span></div>
         <?php endforeach; ?>

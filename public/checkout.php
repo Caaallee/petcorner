@@ -1,5 +1,8 @@
 <?php
 require __DIR__ . '/../inc/bootstrap.php';
+if (!current_user()) {
+    $_SESSION['after_login'] = 'checkout.php'; // kembali ke sini setelah masuk / daftar
+}
 $user = require_login();
 
 $cart = cart_summary();
@@ -71,30 +74,33 @@ $ship = $form['city'] !== '' ? shipping_cost($cart['subtotal'], $form['city']) :
 require __DIR__ . '/../inc/header.php';
 ?>
 <?= checkout_steps(2) ?>
-<h1>Checkout</h1>
+<div class="page-head"><h1>Checkout</h1><p class="muted">Periksa alamat dan pesananmu sebelum membayar.</p></div>
 <form method="post" class="two-col" id="checkout">
     <?= csrf_field() ?>
     <div class="panel form">
-        <h3>Alamat pengiriman</h3>
+        <h3 class="step-title"><span>1</span> Alamat pengiriman</h3>
         <label>Nama penerima <input type="text" name="recipient" autocomplete="name" value="<?= e($form['recipient']) ?>" required></label>
         <label>Nomor telepon <input type="tel" name="phone" autocomplete="tel" value="<?= e($form['phone']) ?>" placeholder="08xxxxxxxxxx" required></label>
         <label>Alamat lengkap <textarea name="address" autocomplete="street-address" rows="3" required><?= e($form['address']) ?></textarea></label>
-        <div class="row">
-            <label>Kota
-                <select name="city" required id="city">
-                    <option value="">Pilih kota</option>
-                    <?php foreach ($cities as $c): ?>
-                        <option value="<?= e($c['city']) ?>" data-cost="<?= (int) $c['cost'] ?>" <?= $form['city'] === $c['city'] ? 'selected' : '' ?>>
-                            <?= e($c['city']) ?> (<?= e(rupiah($c['cost'])) ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label>Kurir
-                <select name="courier">
-                    <?php foreach (COURIERS as $c): ?><option <?= $form['courier'] === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
-                </select>
-            </label>
+        <label>Kota
+            <select name="city" required id="city">
+                <option value="">Pilih kota</option>
+                <?php foreach ($cities as $c): ?>
+                    <option value="<?= e($c['city']) ?>" data-cost="<?= (int) $c['cost'] ?>" <?= $form['city'] === $c['city'] ? 'selected' : '' ?>>
+                        <?= e($c['city']) ?> (<?= e(rupiah($c['cost'])) ?>)
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+
+        <h3 class="step-title"><span>2</span> Pilih kurir</h3>
+        <div class="choices">
+            <?php foreach (COURIERS as $c): ?>
+                <label class="license">
+                    <input type="radio" name="courier" value="<?= e($c) ?>" <?= $form['courier'] === $c ? 'checked' : '' ?> required>
+                    <span><?= e($c) ?></span>
+                </label>
+            <?php endforeach; ?>
         </div>
     </div>
     <aside class="panel summary">

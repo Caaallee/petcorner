@@ -15,7 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
         flash('Selamat datang, ' . $user['name'] . '!');
-        redirect($user['role'] === 'admin' ? 'admin/index.php' : '');
+        $next = after_login_page();
+        redirect($user['role'] === 'admin' ? 'admin/index.php' : $next);
     }
     flash($wait ? "Terlalu banyak percobaan. Coba lagi dalam $wait menit." : 'Email atau kata sandi salah.', 'err');
 }

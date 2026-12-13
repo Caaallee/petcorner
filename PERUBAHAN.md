@@ -110,5 +110,13 @@ Struktur database tidak diubah.
 
 Catatan: setelah ganti kata sandi, perangkat lain yang sudah login belum otomatis keluar.
 
+## Redesign 4: keranjang, checkout, pembayaran
+| File | Perubahan |
+|---|---|
+| `public/cart.php` | Tombol − / +, info gratis ongkir lebih jelas |
+| `public/checkout.php` | Dua langkah (alamat, kurir), kurir berupa pilihan kartu |
+| `public/pay.php` | Total besar, metode dikelompokkan |
+| `public/login.php`, `register.php`, `inc/bootstrap.php` | Setelah masuk/daftar dari checkout, kembali ke checkout |
+
 ## Sebelum dipublikasikan
 Ikuti bagian **Publikasi online** di `README.md`.
